@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Kasauti: knows why you're paying, and pauses investment scams before the PIN">
+  <style>
+    .sans { font-family: 'Segoe UI', -apple-system, Helvetica, Arial, sans-serif; }
+    .title { font-size: 84px; font-weight: 800; fill: #f0f6fc; letter-spacing: -2px; }
+    .tag { font-size: 16px; font-weight: 700; fill: #7ee787; letter-spacing: 4px; }
+    .line { font-size: 30px; font-weight: 500; fill: #c9d1d9; opacity: 0; }
+    .l1 { animation: cycle 9s ease-in-out infinite 0s; }
+    .l2 { animation: cycle 9s ease-in-out infinite 3s; }
+    .l3 { animation: cycle 9s ease-in-out infinite 6s; }
+    @keyframes cycle {
+      0% { opacity: 0; transform: translateY(14px); }
+      6% { opacity: 1; transform: translateY(0); }
+      28% { opacity: 1; transform: translateY(0); }
+      34% { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 0; transform: translateY(-14px); }
+    }
+    .live { fill: #7ee787; animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .rail { stroke: #30363d; stroke-width: 3; stroke-dasharray: 6 8; animation: flow 1.5s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -28; } }
+    .node { fill: #161b22; stroke: #484f58; stroke-width: 2; }
+    .label { font-size: 13px; font-weight: 600; fill: #8b949e; letter-spacing: 1px; }
+    .pay { fill: #161b22; stroke: #f85149; stroke-width: 3; }
+    .money { fill: #f2cc60; animation: travel 6s ease-in-out infinite; }
+    @keyframes travel {
+      0% { transform: translateX(0); opacity: 0; }
+      6% { opacity: 1; }
+      55% { transform: translateX(268px); opacity: 1; }
+      88% { transform: translateX(268px); opacity: 1; }
+      96% { transform: translateX(268px); opacity: 0; }
+      100% { transform: translateX(0); opacity: 0; }
+    }
+    .gate { fill: none; stroke: #7ee787; stroke-width: 3; opacity: 0.25; animation: gate 6s ease-in-out infinite; }
+    @keyframes gate { 0%, 50% { opacity: 0.25; } 58%, 88% { opacity: 1; } 100% { opacity: 0.25; } }
+    .paused { font-size: 14px; font-weight: 800; fill: #7ee787; letter-spacing: 2px; opacity: 0; animation: pausedin 6s ease-in-out infinite; }
+    @keyframes pausedin { 0%, 52% { opacity: 0; } 60%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+  </style>
+
+  <rect width="1200" height="320" rx="20" fill="#0d1117"/>
+  <rect x="1" y="1" width="1198" height="318" rx="19" fill="none" stroke="#30363d"/>
+
+  <circle class="live" cx="86" cy="84" r="6"/>
+  <text class="sans tag" x="102" y="90">ON-DEVICE AI · ANTI-SCAM · OFFLINE</text>
+  <text class="sans title" x="76" y="178">Kasauti</text>
+  <text class="sans line l1" x="80" y="240">knows why you're paying.</text>
+  <text class="sans line l2" x="80" y="240">pauses investment scams before the PIN.</text>
+  <text class="sans line l3" x="80" y="240">reads, decides and explains on the phone.</text>
+
+  <line class="rail" x1="760" y1="160" x2="1120" y2="160"/>
+  <circle class="node" cx="760" cy="160" r="16"/>
+  <circle class="node" cx="850" cy="160" r="16"/>
+  <circle class="node" cx="940" cy="160" r="16"/>
+  <circle class="pay" cx="1030" cy="160" r="16"/>
+  <rect class="gate" x="1002" y="118" width="56" height="84" rx="14"/>
+  <circle class="money" cx="760" cy="160" r="7"/>
+
+  <text class="sans label" x="760" y="214" text-anchor="middle">AD</text>
+  <text class="sans label" x="850" y="214" text-anchor="middle">GROUP</text>
+  <text class="sans label" x="940" y="214" text-anchor="middle">APP</text>
+  <text class="sans label" x="1030" y="214" text-anchor="middle">PAY</text>
+  <text class="sans paused" x="1030" y="106" text-anchor="middle">PAUSED</text>
+</svg>

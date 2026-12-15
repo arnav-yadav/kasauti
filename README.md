@@ -1,10 +1,28 @@
-# Kasauti
+<p align="center">
+  <img src="assets/hero.svg" alt="Kasauti: knows why you're paying, and pauses investment scams before the PIN" width="100%">
+</p>
 
-**Knows why you're paying, and pauses investment scams before the PIN.**
+<p align="center">
+  <img src="https://img.shields.io/badge/track-FinTech%20%26%20Commerce-238636?style=for-the-badge" alt="Track: FinTech and Commerce">
+  <img src="https://img.shields.io/badge/AI-on--device%20NPU-1f6feb?style=for-the-badge" alt="On-device NPU AI">
+  <img src="https://img.shields.io/badge/works-offline-8957e5?style=for-the-badge" alt="Works offline">
+  <img src="https://img.shields.io/badge/platform-Android-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
+  <img src="https://img.shields.io/badge/status-Round%201%20idea-f2cc60?style=for-the-badge" alt="Status: Round 1 idea">
+</p>
 
-Kasauti is an on-device Android guardian. It follows an investment scam across apps, from deepfake ad to "VIP tips" group to fake trading app, and pauses the payment before the PIN when investment money is about to go to a UPI handle that is not SEBI's `@valid`, or a bank account SEBI Check does not recognise.
+<p align="center">
+  <a href="#the-problem">Problem</a> ·
+  <a href="#the-scam-chain-and-where-kasauti-steps-in">Scam chain</a> ·
+  <a href="#what-kasauti-does">How it works</a> ·
+  <a href="#what-the-phone-does">On the phone</a> ·
+  <a href="#why-it-is-different">Why it's different</a> ·
+  <a href="#feasibility">Feasibility</a>
+</p>
 
-iQOO Builders Cup 2026 · FinTech and Commerce track · Round 1 idea (no code yet; the prototype is built during the hackathon window).
+> [!IMPORTANT]
+> **Kasauti is the first thing on your phone that knows *why* you're paying.** It follows an investment scam across apps, from deepfake ad to "VIP tips" group to fake trading app, and **pauses the payment before the PIN** when investment money is about to go to a UPI handle that is not SEBI's `@valid`, or a bank account SEBI Check does not recognise.
+
+<sub>iQOO Builders Cup 2026 · FinTech and Commerce track · Round 1 idea. No code yet: the prototype is built during the hackathon window.</sub>
 
 ## The problem
 
@@ -39,7 +57,8 @@ flowchart LR
     style KD stroke-width:3px
 ```
 
-The scam needs every step to succeed, and Kasauti only has to break one. The pause before payment is the step that saves the money.
+> [!TIP]
+> The scam needs every step to succeed, and Kasauti only has to break one. **The pause before payment is the step that saves the money.**
 
 ## What Kasauti does
 
@@ -106,7 +125,20 @@ The core is rules plus cached lists, with one small on-device model, so it does 
 
 ## Limits we design around
 
+<details>
+<summary><b>Four platform and policy limits, and how Kasauti works around each</b></summary>
+<br>
+
 - **Other apps' payment screens may be hidden from us.** Safe Pay works without reading them; screen reading is a tested extra.
 - **Sideloaded apps need "Allow restricted settings" for SMS, notification and accessibility access** ([Google](https://support.google.com/android/answer/12623953?hl=en)). Share-to-check and Safe Pay need none, and the SDK route avoids it.
 - **`@valid` is mandatory for intermediaries, not for every payment.** A payee outside it is a risk signal, not proof.
 - **Crypto purchases fall outside SEBI rules.** There, Kasauti relies on journey and payment-pattern risk.
+
+</details>
+
+> [!NOTE]
+> Loss and victim figures come from news reports of I4C and NCRP data, and totals differ by source. No accuracy figures appear here because none have been measured yet.
+
+---
+
+<p align="center"><sub><b>Kasauti</b> (कसौटी): the touchstone used to test whether gold is real.</sub></p>
