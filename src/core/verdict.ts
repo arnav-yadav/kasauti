@@ -1,0 +1,40 @@
+import { extract, type Extraction, type Payee } from './signals/extract';
+import { evaluate, isInvesting, SCAM_THRESHOLD, type Reason, type Severity } from './rules/rules';
+import type { UpiPayment } from './upi/uri';
+
+/**
+ * - matches_sebi_format: every payee is a well-formed SEBI @valid handle and nothing else is wrong.
+ *   It is never "verified": there is no public list of @valid IDs.
+ * - cant_tell: nothing proves it is safe. Not a "safe" verdict.
+ * - likely_scam: a hard sign, or warning signs adding up to SCAM_THRESHOLD.
+ */
+export type VerdictKind = 'matches_sebi_format' | 'cant_tell' | 'likely_scam';
+
+export interface Verdict {
+  kind: VerdictKind;
+  score: number;
+  /** Ordered: hard, warn, good, info. */
+  reasons: Reason[];
+  payees: Payee[];
+  payment?: UpiPayment;
+  investing: boolean;
+}
+
+const ORDER: Record<Severity, number> = { hard: 0, warn: 1, good: 2, info: 3 };
+
+export function decide(x: Extraction): Verdict {
+  const reasons = evaluate(x).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || b.weight - a.weight);
+  const score = reasons.reduce((s, r) => s + r.weight, 0);
+  const hard = reasons.some((r) => r.severity === 'hard');
+  const allValid = x.payees.length > 0 && x.payees.every((p) => p.handle.kind === 'valid');
+  const kind: VerdictKind =
+    hard || score >= SCAM_THRESHOLD ? 'likely_scam' : allValid && score === 0 ? 'matches_sebi_format' : 'cant_tell';
+  const v: Verdict = { kind, score, reasons, payees: x.payees, investing: isInvesting(x) };
+  if (x.payment) v.payment = x.payment;
+  return v;
+}
+
+/** Check pasted text, a UPI ID, or a scanned QR payload. */
+export function check(input: string): Verdict {
+  return decide(extract(input));
+}

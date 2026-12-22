@@ -1,0 +1,148 @@
+/**
+ * Verdict copy in English, Hinglish and Hindi. Slots in {braces}.
+ * DRAFT: a native Hindi speaker should review the hi and hinglish strings.
+ */
+import type { ReasonKey } from '../rules/rules';
+import type { VerdictKind } from '../verdict';
+
+export const LANGS = ['en', 'hinglish', 'hi'] as const;
+export type Lang = (typeof LANGS)[number];
+
+type Table<K extends string> = Record<K, Record<Lang, string>>;
+
+export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'nothing_found'> = {
+  likely_scam_title: { en: "Don't pay yet", hinglish: 'Abhi pay mat karo', hi: 'अभी भुगतान न करें' },
+  likely_scam_sub: {
+    en: 'This looks like an investment scam.',
+    hinglish: 'Yeh investment scam jaisa lag raha hai.',
+    hi: 'यह निवेश ठगी जैसा लग रहा है।',
+  },
+  cant_tell_title: { en: 'Not verified', hinglish: 'Verify nahi hua', hi: 'पुष्टि नहीं हुई' },
+  cant_tell_sub: {
+    en: "We couldn't confirm who gets this money. Check before paying.",
+    hinglish: 'Paisa kisko ja raha hai, hum confirm nahi kar paaye. Pay karne se pehle check karo.',
+    hi: 'पैसा किसे जा रहा है, हम पुष्टि नहीं कर पाए। भुगतान से पहले जाँच करें।',
+  },
+  matches_sebi_format_title: {
+    en: 'Matches SEBI format',
+    hinglish: 'SEBI format se match',
+    hi: 'SEBI फॉर्मेट से मेल खाता है',
+  },
+  matches_sebi_format_sub: {
+    en: 'The UPI ID is a well-formed SEBI "@valid" ID. Confirm on SEBI Check before large payments.',
+    hinglish: 'UPI ID sahi SEBI "@valid" format mein hai. Badi payment se pehle SEBI Check pe confirm karo.',
+    hi: 'UPI ID सही SEBI "@valid" फॉर्मेट में है। बड़े भुगतान से पहले SEBI Check पर पुष्टि करें।',
+  },
+  nothing_found: {
+    en: "We found no investment warning signs. That doesn't make it safe.",
+    hinglish: 'Koi investment warning sign nahi mila. Iska matlab safe nahi hai.',
+    hi: 'निवेश से जुड़ा कोई चेतावनी संकेत नहीं मिला। इसका मतलब सुरक्षित नहीं है।',
+  },
+};
+
+export const REASON_COPY: Table<ReasonKey> = {
+  valid_handle: {
+    en: '{payee} is a well-formed SEBI "@valid" UPI ID for a {intermediary}.',
+    hinglish: '{payee} ek sahi SEBI "@valid" UPI ID hai ({intermediary}).',
+    hi: '{payee} एक सही SEBI "@valid" UPI ID है ({intermediary})।',
+  },
+  valid_bank_unconfirmed: {
+    en: 'The bank part "{bank}" is not one we have seen in SEBI documents. Confirm on SEBI Check.',
+    hinglish: 'Bank wala hissa "{bank}" humne SEBI documents mein nahi dekha. SEBI Check pe confirm karo.',
+    hi: 'बैंक वाला हिस्सा "{bank}" हमने SEBI दस्तावेज़ों में नहीं देखा। SEBI Check पर पुष्टि करें।',
+  },
+  lookalike_handle: {
+    en: '{payee} imitates a SEBI "@valid" ID but is not one. Real ones look like name.brk@validhdfc.',
+    hinglish: '{payee} SEBI "@valid" ID jaisa dikhta hai, par hai nahi. Asli ID aisi hoti hai: name.brk@validhdfc.',
+    hi: '{payee} SEBI "@valid" ID जैसा दिखता है, पर है नहीं। असली ID ऐसी होती है: name.brk@validhdfc।',
+  },
+  investment_payee_not_valid: {
+    en: '"{name}" sounds like an investment business, but {payee} is not a SEBI "@valid" ID. Registered brokers and funds collect through @valid IDs.',
+    hinglish: '"{name}" investment business jaisa naam hai, par {payee} SEBI "@valid" ID nahi hai. Registered broker aur fund @valid ID se hi paise lete hain.',
+    hi: '"{name}" निवेश कंपनी जैसा नाम है, पर {payee} SEBI "@valid" ID नहीं है। रजिस्टर्ड ब्रोकर और फंड @valid ID से ही पैसे लेते हैं।',
+  },
+  not_valid_handle: {
+    en: '{payee} is not a SEBI "@valid" UPI ID. Registered brokers and funds collect money through @valid IDs.',
+    hinglish: '{payee} SEBI ka "@valid" UPI ID nahi hai. Registered broker aur fund @valid ID se hi paise lete hain.',
+    hi: '{payee} SEBI का "@valid" UPI ID नहीं है। रजिस्टर्ड ब्रोकर और फंड @valid ID से ही पैसे लेते हैं।',
+  },
+  not_valid_handle_neutral: {
+    en: '{payee} is an ordinary UPI ID. Fine for friends and shops; if this is an investment, pay only to a SEBI "@valid" ID.',
+    hinglish: '{payee} normal UPI ID hai. Dost ya dukaan ke liye theek hai; investment ho to sirf SEBI "@valid" ID pe pay karo.',
+    hi: '{payee} सामान्य UPI ID है। दोस्त या दुकान के लिए ठीक है; निवेश हो तो सिर्फ SEBI "@valid" ID पर भुगतान करें।',
+  },
+  mcc_mismatch: {
+    en: 'This QR uses merchant code {mcc}. SEBI "@valid" IDs use 6211.',
+    hinglish: 'Is QR ka merchant code {mcc} hai. SEBI "@valid" ID 6211 use karti hai.',
+    hi: 'इस QR का मर्चेंट कोड {mcc} है। SEBI "@valid" ID 6211 इस्तेमाल करती है।',
+  },
+  guaranteed_returns: {
+    en: 'It promises fixed or guaranteed returns ("{phrase}"). Real investments can\'t guarantee profit.',
+    hinglish: 'Isme pakka return ka vaada hai ("{phrase}"). Asli investment mein profit guaranteed nahi hota.',
+    hi: 'इसमें पक्के रिटर्न का वादा है ("{phrase}")। असली निवेश में मुनाफा गारंटीड नहीं होता।',
+  },
+  high_return_rate: {
+    en: 'It promises "{rate}". No lawful investment pays like that.',
+    hinglish: 'Isme "{rate}" ka vaada hai. Koi legal investment itna nahi deta.',
+    hi: 'इसमें "{rate}" का वादा है। कोई वैध निवेश इतना नहीं देता।',
+  },
+  fee_before_withdrawal: {
+    en: 'It asks for a fee, tax or deposit before you can withdraw ("{phrase}"). Genuine platforms deduct charges; they don\'t ask you to pay first.',
+    hinglish: 'Withdrawal se pehle fee/tax maanga ja raha hai ("{phrase}"). Asli platform charges kaat lete hain, pehle paise nahi maangte.',
+    hi: 'निकासी से पहले फीस/टैक्स माँगा जा रहा है ("{phrase}")। असली प्लेटफॉर्म शुल्क काटते हैं, पहले पैसे नहीं माँगते।',
+  },
+  institutional_account: {
+    en: 'It offers an "institutional", block-deal or guaranteed-IPO account ("{phrase}"). SEBI has warned that these offers are a common scam.',
+    hinglish: 'Isme "institutional" account, block deal ya pakka IPO allotment ka offer hai ("{phrase}"). SEBI ne aise offers ke baare mein warning di hai.',
+    hi: 'इसमें "संस्थागत" खाते, ब्लॉक डील या पक्के IPO अलॉटमेंट का ऑफर है ("{phrase}")। SEBI ने ऐसे ऑफर को लेकर चेतावनी दी है।',
+  },
+  celebrity_pitch: {
+    en: "It uses {person}'s name to sell an investment. Public figures don't recommend trades in ads or chat groups.",
+    hinglish: '{person} ke naam se investment becha ja raha hai. Famous log ads ya groups mein trade tips nahi dete.',
+    hi: '{person} के नाम से निवेश बेचा जा रहा है। जानी-मानी हस्तियाँ विज्ञापनों या ग्रुप में ट्रेड टिप्स नहीं देतीं।',
+  },
+  tips_group: {
+    en: 'It invites you to a tips or "VIP" group ("{phrase}"). Investment scams usually start there.',
+    hinglish: 'Tips ya "VIP" group mein bulaya ja raha hai ("{phrase}"). Investment scam aksar yahin se shuru hote hain.',
+    hi: 'टिप्स या "VIP" ग्रुप में बुलाया जा रहा है ("{phrase}")। निवेश ठगी अक्सर यहीं से शुरू होती है।',
+  },
+  urgency: {
+    en: 'It pushes you to act fast ("{phrase}"). Scammers rush you so you don\'t check.',
+    hinglish: 'Jaldi karne ka pressure hai ("{phrase}"). Scammer jaldi isliye karwate hain taaki aap check na karo.',
+    hi: 'जल्दी करने का दबाव है ("{phrase}")। ठग जल्दी इसलिए करवाते हैं ताकि आप जाँच न करें।',
+  },
+  apk_link: {
+    en: 'It links to an app file ({url}) instead of the Play Store. Fake trading apps spread this way.',
+    hinglish: 'Isme Play Store ki jagah app file ka link hai ({url}). Nakli trading apps aise hi failte hain.',
+    hi: 'इसमें Play Store की जगह ऐप फाइल का लिंक है ({url})। नकली ट्रेडिंग ऐप ऐसे ही फैलते हैं।',
+  },
+  short_link: {
+    en: 'It uses a short link ({url}) that hides where it goes.',
+    hinglish: 'Short link ({url}) hai, jo chhupata hai ki link kahan jaata hai.',
+    hi: 'छोटा लिंक ({url}) है, जो छिपाता है कि लिंक कहाँ जाता है।',
+  },
+  app_download: {
+    en: 'It asks you to install an app. Use only your broker\'s app from the official store.',
+    hinglish: 'App install karne ko bola ja raha hai. Sirf official store se apne broker ka app use karo.',
+    hi: 'ऐप इंस्टॉल करने को कहा जा रहा है। सिर्फ आधिकारिक स्टोर से अपने ब्रोकर का ऐप इस्तेमाल करें।',
+  },
+  bank_account: {
+    en: 'It asks you to pay an investment into a bank account (IFSC {ifsc}). Check the account on SEBI Check first.',
+    hinglish: 'Investment ka paisa bank account (IFSC {ifsc}) mein maanga ja raha hai. Pehle SEBI Check pe account check karo.',
+    hi: 'निवेश का पैसा बैंक खाते (IFSC {ifsc}) में माँगा जा रहा है। पहले SEBI Check पर खाता जाँचें।',
+  },
+  registration_malformed: {
+    en: '"{number}" is not a valid SEBI registration number format.',
+    hinglish: '"{number}" SEBI registration number ka sahi format nahi hai.',
+    hi: '"{number}" SEBI रजिस्ट्रेशन नंबर का सही फॉर्मेट नहीं है।',
+  },
+  registration_check: {
+    en: 'It quotes SEBI registration {number}. The format is right; look it up on SEBI\'s website to be sure.',
+    hinglish: 'Isme SEBI registration {number} likha hai. Format sahi hai; SEBI ki website pe check karo.',
+    hi: 'इसमें SEBI रजिस्ट्रेशन {number} लिखा है। फॉर्मेट सही है; SEBI की वेबसाइट पर जाँचें।',
+  },
+};
+
+export function fill(template: string, slots: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (_, k: string) => slots[k] ?? `{${k}}`);
+}

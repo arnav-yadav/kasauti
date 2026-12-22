@@ -1,0 +1,134 @@
+/**
+ * Phrase patterns per signal, matched against normalize()d text (lower case, no nukta).
+ * English, Hinglish (Latin script) and Hindi (Devanagari) side by side.
+ * Patterns are regex sources; `term()` adds Unicode-aware word boundaries, because
+ * JavaScript's \b does not work for Devanagari.
+ */
+
+const L = '[\\p{L}\\p{M}\\p{N}]';
+export function term(source: string): RegExp {
+  return new RegExp(`(?<!${L})(?:${source})(?!${L})`, 'gu');
+}
+
+const MONEY_WORDS = 'returns?|profits?|income|payouts?|earnings?|munafa|munafe|labh|kamai|मुनाफा|मुनाफे|रिटर्न|लाभ|कमाई|आमदनी';
+
+export const LEXICON = {
+  investmentContext: [
+    'invest(?:ment|ments|ing|or|ors)?|trading|trader|traders|trade',
+    'stocks?|shares?|share ?market|stock ?market|sensex|nifty|bank ?nifty|ipos?|pre-ipo',
+    'crypto|bitcoin|usdt|forex|mutual ?funds?|sips?|portfolio|intraday|options|f&o|futures|demat',
+    'returns|profits?|nivesh|munafa|munafe|share ?bazaa?r',
+    'निवेश|शेयर|शेयर ?बाजार|मुनाफा|मुनाफे|रिटर्न|ट्रेडिंग|म्यूचुअल ?फंड|आईपीओ|क्रिप्टो',
+  ],
+  guaranteedReturns: [
+    `guarante+d? (?:${MONEY_WORDS})`,
+    `assured (?:${MONEY_WORDS})`,
+    `fixed (?:daily|weekly|monthly) (?:${MONEY_WORDS})`,
+    `(?:${MONEY_WORDS}) (?:are |is )?guarante+d`,
+    'risk[- ]?free (?:investment|returns?|trading|profits?|income)',
+    '(?:no|zero) (?:loss|risk)(?: guarantee)?',
+    '100 ?% (?:safe|profit|guarante+d?|returns?|sure)',
+    'double (?:your )?(?:money|investment|capital|amount)',
+    '(?:money|paisa|paise|amount|investment) (?:double|dugna|doguna)',
+    'sure[- ]?shot',
+    `pakk[ae] (?:${MONEY_WORDS})`,
+    `guarante+ (?:wala|wale|se) (?:${MONEY_WORDS})`,
+    'loss (?:nahi|nahin|nhi) (?:hoga|hota|hogi)',
+    '(?:koi|zero) (?:risk|loss) (?:nahi|nahin|nhi)',
+    `गारंटी(?: से| वाला| वाले|ड)? (?:${MONEY_WORDS})`,
+    `पक्क[ाे] (?:${MONEY_WORDS})`,
+    'पैसा दोगुना|दोगुना (?:पैसा|मुनाफा|रिटर्न)',
+    '(?:कोई )?(?:नुकसान|घाटा|जोखिम) नहीं',
+  ],
+  urgency: [
+    '(?:today|tonight) only|only (?:today|tonight)',
+    'last (?:chance|day|few (?:slots|seats|hours))',
+    'limited (?:slots|seats|time|offer|period|spots)',
+    'only \\d+ (?:slots|seats|spots|places) (?:left|remaining)',
+    'hurry(?: up)?|act now|urgent(?:ly)?|immediately|right now|asap',
+    'within \\d+ ?(?:mins?|minutes|hours?|hrs?)',
+    'offer (?:ends|closing|closes) (?:today|soon|tonight)',
+    'jaldi|turant|fatafat',
+    'abhi (?:join|pay|invest|karo|kare|karein|kariye|transfer|bhejo)',
+    'aaj hi|sirf aaj|last (?:mauka|chance)',
+    'der (?:mat|na) (?:karo|kariye|karein)',
+    'जल्दी|तुरंत|फटाफट|आज ही|सिर्फ आज|आखिरी मौका|सीमित (?:सीट|सीटें|समय)',
+  ],
+  feeBeforeWithdrawal: [
+    '(?:pay|deposit|clear|submit|transfer)(?: the| your)? (?:\\S+ )?(?:tax|taxes|fees?|charges?|gst|tds|commission|security deposit|margin)\\b.{0,50}(?:withdraw|withdrawal|release|unlock|unfreeze|payout|redeem|credit)',
+    '(?:withdraw(?:al)?|unlock|release|unfreeze|activation|exit) (?:fee|fees|charges?|tax|amount)',
+    '(?:account|funds?|wallet|profit|amount) (?:is |are |has been |have been |got )?(?:frozen|freezed|blocked|locked|on hold)',
+    'to (?:withdraw|unlock|release) (?:your )?(?:funds?|money|profits?|amount).{0,40}(?:pay|deposit)',
+    '(?:to|for) (?:withdraw|unlock|release)\\S*.{0,60}(?:pay|deposit|clear)\\b.{0,40}(?:tax|fees?|charges?|gst|tds|deposit)',
+    '(?:withdraw|withdrawal|nikal|nikaal)\\S*.{0,40}(?:se pehle|se pahle|ke liye|karne ke liye).{0,40}(?:tax|fee|charge|paise|amount|gst|tds)',
+    '(?:tax|fee|charge|charges|gst|tds).{0,30}(?:pehle|pahle) (?:bharo|bhariye|bharna|jama|pay|do|dijiye|karo)',
+    'निकासी.{0,40}(?:शुल्क|फीस|टैक्स|कर)',
+    '(?:टैक्स|फीस|शुल्क|कर).{0,30}पहले (?:जमा|भरें|भरो|दें|करें)',
+    '(?:खाता|पैसा|फंड) (?:फ्रीज|ब्लॉक|बंद)',
+  ],
+  tipsGroup: [
+    '(?:vip|premium|private|exclusive|elite|insider) (?:group|channel|club|community|batch|membership)',
+    '(?:join|joining)\\b.{0,30}(?:telegram|whatsapp|wa) (?:group|channel)',
+    '(?:stock|share|trading|intraday|options?|f&o|ipo|crypto|nifty|banknifty) (?:tips|calls|signals)',
+    'insider (?:tips|news|info|information)',
+    'multibagger|jackpot (?:stock|call|tips?)',
+    'group (?:join|joint) (?:karo|kare|karein|kariye|kijiye)',
+    'tips (?:milenge|denge|dete|milte)',
+    '(?:वीआईपी|प्रीमियम) ग्रुप|ग्रुप (?:में )?(?:जुड़ें|जुड़िए|ज्वाइन)|टिप्स',
+  ],
+  institutionalAccount: [
+    'institutional (?:account|trading account|accounts|investor account|trading)',
+    '(?:fpi|fii|qib) (?:account|quota|privileges?|trading)',
+    '(?:block|otc) (?:deals?|trades?|trading)',
+    '(?:guarante+d?|assured|confirmed) (?:ipo )?allotment',
+    '(?:ipo|stocks?|shares?) at (?:a )?discount(?:ed)?(?: price)?',
+    'pre-?ipo (?:shares|allotment|offer)',
+    'संस्थागत (?:खाता|अकाउंट)',
+  ],
+  appDownload: [
+    '(?:download|install)\\b.{0,30}(?:app|apk|application)',
+    '(?:app|apk) (?:download|install) (?:karo|kare|karein|kijiye|link)',
+    'ऐप (?:डाउनलोड|इंस्टॉल)',
+  ],
+  paymentAsk: [
+    '(?:pay|send|transfer|deposit)\\b.{0,40}(?:upi|account|a/c|gpay|google pay|phonepe|paytm|qr|number)',
+    '(?:paise|paisa|amount|payment)\\s+(?:bhejo|bhejiye|bhejein|transfer karo|daalo|jama karo|kar do)',
+    'भुगतान करें|पैसे भेजें|जमा करें',
+  ],
+} satisfies Record<string, string[]>;
+
+export type LexiconKey = keyof typeof LEXICON;
+
+/** Public figures whose names are used in investment-scam ads (full names only: "Tata" alone is a fund house). */
+export const PUBLIC_FIGURES: { name: string; patterns: string[] }[] = [
+  { name: 'Mukesh Ambani', patterns: ['mukesh ambani', 'मुकेश अंबानी'] },
+  { name: 'Anant Ambani', patterns: ['anant ambani', 'अनंत अंबानी'] },
+  { name: 'Ratan Tata', patterns: ['ratan tata', 'रतन टाटा'] },
+  { name: 'N. R. Narayana Murthy', patterns: ['narayana? murthy', 'नारायण मूर्ति'] },
+  { name: 'Sudha Murty', patterns: ['sudha murth?y', 'सुधा मूर्ति'] },
+  { name: 'Gautam Adani', patterns: ['gautam adani', 'गौतम अडानी'] },
+  { name: 'Azim Premji', patterns: ['azim premji', 'अजीम प्रेमजी'] },
+  { name: 'Nirmala Sitharaman', patterns: ['nirmala sitharaman', 'निर्मला सीतारमण'] },
+  { name: 'Narendra Modi', patterns: ['narendra modi', 'pm modi', 'नरेंद्र मोदी', 'पीएम मोदी'] },
+  { name: 'Raghuram Rajan', patterns: ['raghuram rajan', 'रघुराम राजन'] },
+  { name: 'Rakesh Jhunjhunwala', patterns: ['rakesh jhunjhunwala', 'राकेश झुनझुनवाला'] },
+  { name: 'Radhakishan Damani', patterns: ['radhakishan damani', 'राधाकिशन दमानी'] },
+  { name: 'Vijay Kedia', patterns: ['vijay kedia', 'विजय केडिया'] },
+  { name: 'Nithin Kamath', patterns: ['nithin kamath', 'नितिन कामत'] },
+  { name: 'Nikhil Kamath', patterns: ['nikhil kamath', 'निखिल कामत'] },
+  { name: 'Virat Kohli', patterns: ['virat kohli', 'विराट कोहली'] },
+  { name: 'Sachin Tendulkar', patterns: ['sachin tendulkar', 'सचिन तेंदुलकर'] },
+  { name: 'MS Dhoni', patterns: ['m\\.? ?s\\.? dhoni', 'mahendra singh dhoni', 'महेंद्र सिंह धोनी'] },
+  { name: 'Shah Rukh Khan', patterns: ['shah ?rukh khan', 'शाहरुख खान'] },
+  { name: 'Amitabh Bachchan', patterns: ['amitabh bachchan', 'अमिताभ बच्चन'] },
+  { name: 'Akshay Kumar', patterns: ['akshay kumar', 'अक्षय कुमार'] },
+  { name: 'Elon Musk', patterns: ['elon musk', 'एलन मस्क'] },
+  { name: 'Warren Buffett', patterns: ['warren buff?ett', 'वॉरेन बफेट'] },
+];
+
+/** Payee names that say "this is an investment business". */
+export const INVESTMENT_PAYEE_NAME =
+  /(?<![a-z])(?:securities|capital|broking|brokers?|stock ?brokers?|investments?|wealth|finserv|trading|traders|stocks?|shares?|advisory|advisors?|advisers?|research|asset management|markets?|equity|equities|demat|ipo|portfolio|mutual fund|amc)(?![a-z])/i;
+
+export const SHORTENERS = ['bit.ly', 'tinyurl.com', 't.ly', 'cutt.ly', 'rb.gy', 'is.gd', 'shorturl.at', 'goo.gl', 'tiny.cc', 's.id', 'ow.ly'];
+export const GROUP_INVITE_HOSTS = ['t.me', 'telegram.me', 'chat.whatsapp.com'];

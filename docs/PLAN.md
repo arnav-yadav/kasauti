@@ -1,0 +1,154 @@
+# Kasauti build plan
+
+Agreed on 23 Dec 2026 after three rounds of planning. Kasauti started as an iQOO Builders Cup 2026 idea and is now a personal project. One person builds it.
+
+## What it is
+
+Kasauti checks an investment payment before you pay. You paste a message or scan a UPI QR code. Kasauti gives one of three verdicts and says why, in English, हिंदी or Hinglish. Rules decide the verdict. A language model, added later, can only add evidence to the rules.
+
+| Verdict | Meaning | Look |
+|---|---|---|
+| Matches SEBI format | The payee is a well-formed SEBI `@valid` UPI ID (later: also found in the bundled SEBI register, with its date) and nothing else is wrong | green, shield icon |
+| Can't tell | Nothing proves it is safe. This is not a "safe" verdict | amber, question icon |
+| Likely scam | One or more serious warning signs | red, stop icon, "Don't pay yet", hold for 3 s to continue |
+
+Kasauti never says "verified". No public list of `@valid` IDs exists, and SEBI Check has no API, so every verdict links to SEBI Check for the final answer.
+
+## Platform
+
+- One Expo (React Native) codebase in TypeScript strict mode.
+- **Android:** the full app. **Web:** the checker. **iOS:** the checker only, as best effort.
+- **Test devices:** Realme 7 (Android) for the full app and the ₹1 QR test; iPhone 17 for the checker in Expo Go.
+- **Node:** Expo SDK 58 needs Node 22.13+ or 24.3+.
+
+## Milestones
+
+| | Scope | Runs in | Done when |
+|---|---|---|---|
+| **M1** | Rules engine in `core/`; Check (paste text or a UPI ID); Scan & Pay (scan a QR, check it, pause, hand off to the UPI app); History; three languages; web export | Expo Go and the web | Golden set passes (≥ 90% of scams flagged, no genuine message flagged); app runs in Expo Go and as a web export; ₹1 QR test on the Realme 7 works |
+| **M2** | Share a message from WhatsApp into Kasauti; journey record (risk rises over several steps); experimental reading of payment notifications; bundled SEBI register, if SEBI gives permission | Development build (EAS cloud) | A shared message gets a verdict on the phone; a 3-step scripted sequence raises the risk |
+| **M3** | On-device language model (react-native-executorch, Qwen3 0.6B or 1.7B) that only adds evidence | Development build | The model adds evidence in under 3 s on the phone; golden-set recall improves with no new false alarms |
+
+## Architecture
+
+```
+app/            Expo Router screens (tabs: Check, Scan & Pay, History; Verdict screen)
+components/     shared UI
+features/       check, safepay, (M2) guardian
+core/           pure TypeScript engine; no react-native imports (enforced by a lint rule)
+  upi/          parse upi:// URIs and @valid handles
+  signals/      phrase lists, normaliser, extractors -> typed signals
+  rules/        rules as typed data: when -> weight or hard flag, reason key
+  verdict/      signals + rules -> verdict and fired reasons
+  copy/         reason templates in en / hi / hinglish
+  __fixtures__/ golden set
+data/           (M2) bundled lists with source and date; SOURCES.md
+theme/          tokens
+docs/           PLAN.md, idea.md (the original pitch)
+```
+
+- **Rules engine:** extractors turn text into signals, and rules turn signals into a verdict. A hard flag means Likely scam. A score separates Likely scam from Can't tell. The green verdict needs a valid payee and no flags.
+- **Verdict screen:** shows which rules fired.
+- **Explanations:** template strings with slots in three languages. A missing translation fails CI.
+- **Storage:** AsyncStorage in M1 (settings and the last 20 checks); expo-sqlite in M2.
+- **State:** React state and context. Zustand only if the M2 journey record needs it.
+
+## Facts the rules use (checked 23 Dec 2026)
+
+- **`@valid` handle format:** `<name>.<suffix>@valid<bank>`. The 10 suffixes are brk, bti, dp, ra, ia, invit, mf, pms, sreit and reit (SEBI circular of 11 Jun 2025; live since 1 Oct 2025). The handle is NPCI-allocated, uses MCC 6211, and has a ₹5 lakh daily cap.
+  - Only `validhdfc` and `validicici` are confirmed bank parts. Don't hard-code other banks.
+- **A missing `@valid` is a warning, not proof.** It is still optional for investors, and many advisers don't have one yet.
+- **SEBI registration number patterns:** INA (adviser), INH (research analyst), INZ (broker) and others.
+- **Data use:**
+  - SEBI material may be reused with permission (ask by email) and with credit.
+  - NSE terms appear to forbid redistribution and scraping, so no NSE data is used.
+  - M1 uses format rules only, so it needs no data and no permission.
+
+## Testing
+
+- jest-expo (Jest 30). `core/` gets fast unit tests.
+- **Golden set:** about 60 labelled cases in English, Hinglish and Hindi.
+  - It covers scam pitches, genuine broker messages, UPI URIs, and `@valid` and non-`@valid` handles.
+  - It is a regression gate, not a public accuracy claim.
+- React Native Testing Library smoke tests for the screens.
+- **CI** (GitHub Actions): `tsc --noEmit`, eslint, jest, and the missing-translation check.
+
+## Privacy
+
+- Nothing leaves the phone. Only verdicts, payee handles and derived signals are stored. Full message text is stored only if the user saves a case.
+- History is kept for 30 days and can be wiped with one tap.
+- No analytics and no crash reporter.
+- Family alerts are messages the user sends from the share sheet.
+- Details go in `PRIVACY.md`.
+
+## Safety copy
+
+- **On every verdict:** "Independent tool, can be wrong. Not advice."
+- **Full disclaimer:** Kasauti is not SEBI, NPCI, RBI or a bank.
+- **A "Got scammed?" sheet:**
+  - call 1930;
+  - cybercrime.gov.in;
+  - Sanchar Saathi Chakshu for calls and messages;
+  - SEBI SCORES for a registered entity;
+  - RBI Sachet for an unregistered scheme.
+- No SEBI, NPCI, UPI or bank logos. Describe the `@valid` icon in words.
+
+## Repo
+
+- MIT licence for the code. Fonts and data keep their own licences.
+- **Commits:** straight to `main`, under the owner's name only, with no co-author lines. Push only when the owner says so.
+- **README rewrite:** status "in development". The original pitch moves to `docs/idea.md`. The hero taglines drop the NPU claim until M3.
+- **Web checker:** goes to GitHub Pages once the golden set passes.
+
+## Design (to be decided later)
+
+- **Direction:** decided in a separate pass, light-first, using real app references and the owner's inspiration list. See the owner's taste from DabbaDesk:
+  - sharp grotesk type, not rounded or cartoonish;
+  - quiet theme cues;
+  - shipped-app polish;
+  - motion inside the existing shapes.
+- **Fixed already:** verdicts always use colour + icon + words; type is at least 17 pt; tap targets are at least 48 dp; the app follows the OS font size; one onboarding screen.
+- **Unresolved:** the font must cover Devanagari and Latin and fit the sharp-grotesk taste, so the earlier Anek Devanagari pick is open again.
+
+## Open items
+
+- Email SEBI for permission to bundle the intermediary lists (before M2).
+- A native Hindi speaker should review the copy.
+- Check whether `Linking.openURL("upi://…")` shows the app chooser on the Realme 7.
+- Check whether UPI apps on iOS handle `upi://`.
+
+## Progress and next steps
+
+**Done (23 Dec 2026):**
+- Expo SDK 58 project (Node 26), Jest 30 with jest-expo.
+- `src/core/` rules engine:
+  - UPI ID and `upi://` parsers.
+  - `@valid` and look-alike detection, including handles one edit away from "valid" and SEBI suffixes on ordinary bank handles.
+  - Phrase lists in English, Hinglish and Hindi.
+  - Rules and verdicts.
+  - Explanation copy in all three languages.
+- 79 tests pass, including a 61-case golden set. Every scam case is caught, with no false alarms.
+- **Caveat:** I wrote the golden set myself, so it is not an independent test.
+
+**Next, in order** (rough sizes; each is one sitting):
+1. **Independent probe** (medium usage): a separate agent writes about 100 unseen messages (scam and genuine, three languages). Fix the misses without breaking the golden set, then repeat once.
+2. **Screens** (largest step):
+   - Replace the template screens with Check, Scan & Pay, History and Verdict, plus the "Got scammed?" sheet and the language switch.
+   - AsyncStorage history, with a 30-day limit and a wipe button.
+   - Plain styling, so the design pass can restyle it.
+3. **Try on phones (needs the owner):**
+   - Expo Go on the iPhone 17 and the Realme 7.
+   - The ₹1 QR test on the Realme 7.
+   - Note what `openURL("upi://…")` does on each.
+4. **Design pass (needs the owner):** three or four directions as mockups, from real app references and the inspiration list:
+   - `mobile-app-ui-design` for layout;
+   - `react-native-design` for implementation;
+   - `impeccable` for critique and polish;
+   - `design-taste-frontend` for the web build.
+   - The owner picks one direction, which is then applied.
+5. **Repo:**
+   - README rewrite, with the pitch moved to `docs/idea.md`.
+   - `PRIVACY.md`, an MIT `LICENSE`, and the ESLint rule that keeps React Native out of `core/`.
+   - CI (tsc, lint, jest), then GitHub Pages for the web checker.
+   - Push when the owner says so.
+6. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
