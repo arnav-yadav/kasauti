@@ -8,7 +8,9 @@ const DEVANAGARI_DIGITS = '०१२३४५६७८९';
 export function normalize(text: string): string {
   return text
     .normalize('NFKC')
-    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, '')
+    .replace(/[\u200B-\u200D\u2060\uFEFF\uFE0F\u20E3]/g, '')
+    // Emoji used as separators ("Double 💰 your 💰 money") become spaces.
+    .replace(/\p{Extended_Pictographic}/gu, ' ')
     .replace(/[०-९]/g, (d) => String(DEVANAGARI_DIGITS.indexOf(d)))
     .replace(/[‘’‛`´]/g, "'")
     .replace(/[“”„]/g, '"')
@@ -17,5 +19,7 @@ export function normalize(text: string): string {
     .toLowerCase()
     .replace(/(\p{L})\1{2,}/gu, '$1')
     .replace(/\s+/g, ' ')
+    // Spaced-out words: "g u a r a n t e e d" -> "guaranteed" (Latin letters only).
+    .replace(/(?<![a-z])(?:[a-z] ){3,}[a-z](?![a-z])/g, (m) => m.replace(/ /g, ''))
     .trim();
 }

@@ -111,6 +111,21 @@ export const REASON_COPY: Table<ReasonKey> = {
     hinglish: 'Jaldi karne ka pressure hai ("{phrase}"). Scammer jaldi isliye karwate hain taaki aap check na karo.',
     hi: 'जल्दी करने का दबाव है ("{phrase}")। ठग जल्दी इसलिए करवाते हैं ताकि आप जाँच न करें।',
   },
+  securities_mcc_not_valid: {
+    en: 'This QR code says the payee is a securities broker, but {payee} is not a SEBI "@valid" ID. Brokers must collect through @valid IDs.',
+    hinglish: 'QR ke hisaab se payee securities broker hai, par {payee} SEBI "@valid" ID nahi hai. Broker ko @valid ID se hi paise lene hote hain.',
+    hi: 'QR के अनुसार पाने वाला सिक्योरिटीज़ ब्रोकर है, पर {payee} SEBI "@valid" ID नहीं है। ब्रोकर को @valid ID से ही पैसे लेने होते हैं।',
+  },
+  recovery_fee: {
+    en: 'It offers to recover money you lost, for a fee ("{phrase}"). Police and banks never charge to recover scam money; this is a second scam.',
+    hinglish: 'Dooba paisa wapas dilane ke liye fee maang rahe hain ("{phrase}"). Police aur bank iske liye fee nahi lete; yeh doosra scam hai.',
+    hi: 'डूबा पैसा वापस दिलाने के लिए फीस माँगी जा रही है ("{phrase}")। पुलिस और बैंक इसके लिए फीस नहीं लेते; यह दूसरी ठगी है।',
+  },
+  prize_fee: {
+    en: 'It says you won something but must pay to claim it ("{phrase}"). Real prizes and free shares never need a fee first.',
+    hinglish: 'Inaam jeetne ki baat hai par claim karne ke liye pay karna hai ("{phrase}"). Asli inaam ya free shares ke liye pehle fee nahi lagti.',
+    hi: 'इनाम जीतने की बात है पर पाने के लिए भुगतान माँगा है ("{phrase}")। असली इनाम या मुफ्त शेयर के लिए पहले फीस नहीं लगती।',
+  },
   apk_link: {
     en: 'It links to an app file ({url}) instead of the Play Store. Fake trading apps spread this way.',
     hinglish: 'Isme Play Store ki jagah app file ka link hai ({url}). Nakli trading apps aise hi failte hain.',

@@ -38,7 +38,10 @@ export type Signal =
   | { kind: 'bank_account'; ifsc: string }
   | { kind: 'registration_number'; value: string; wellFormed: boolean }
   | { kind: 'payee'; payee: Payee }
-  | { kind: 'investment_payee_name'; name: string; id: string };
+  | { kind: 'investment_payee_name'; name: string; id: string; from: 'name' | 'note' }
+  | { kind: 'recovery_fee'; phrase: string }
+  | { kind: 'prize_fee'; phrase: string }
+  | { kind: 'deposit_product'; phrase: string };
 
 export type SignalKind = Signal['kind'];
 
@@ -72,18 +75,132 @@ const PERIODS: { re: string; limit: number }[] = [
   { re: 'per month|a month|monthly|every month|/month|pm|p\\.m\\.|har mahine|mahine|महीने|मासिक', limit: 4 },
 ];
 
+const PAST = /(?:last|past|previous|pichh?le|pichhla|पिछले|पिछला|गत) (?:year|years|saal|sal|साल|वर्ष)|(?:year|years|saal|साल|वर्ष)/u;
 function findHighRate(text: string): string | null {
   for (const p of PERIODS) {
-    const re = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(?:%|percent|प्रतिशत)\\s*(?:returns?|profits?|munafa|मुनाफा|रिटर्न)?\\s*(?:${p.re})`, 'gu');
-    for (const m of text.matchAll(re)) {
-      if (Number(m[1]) > p.limit) return m[0];
+    const after = new RegExp(`(\\d+(?:\\.\\d+)?)\\s*(?:%|percent|प्रतिशत)\\s*(?:fix(?:ed)? )?(?:returns?|profits?|munafa|मुनाफा|रिटर्न)?\\s*(?:${p.re})`, 'gu');
+    const before = new RegExp(`(?:${p.re})\\s*(\\d+(?:\\.\\d+)?)\\s*(?:%|percent|प्रतिशत)`, 'gu');
+    for (const re of [after, before]) {
+      for (const m of text.matchAll(re)) {
+        if (Number(m[1]) > p.limit) return m[0];
+      }
     }
   }
+  // "300% in 3 din"
+  for (const m of text.matchAll(/(\d{2,4})\s*(?:%|percent|प्रतिशत)\s*(?:\S+\s){0,2}(?:in|within|me|mein|में)\s*\d+\s*(?:din|days?|hafte|weeks?|दिन|हफ्ते)/gu)) {
+    if (Number(m[1]) >= 30) return m[0];
+  }
   // "300% returns", "returns of 200%" with no period.
-  const flat = /(\d{2,4})\s*(?:%|percent|प्रतिशत)\s*(?:returns?|profits?|munafa|मुनाफा|रिटर्न|गारंटी)|(?:returns?|profits?|munafa|मुनाफा|रिटर्न)\s*(?:of\s*)?(\d{2,4})\s*(?:%|percent|प्रतिशत)/gu;
+  const flat = /(\d{2,4})\s*(?:%|percent|प्रतिशत)\s*(?:returns?|profits?|munafa|मुनाफा|रिटर्न|गारंटी|प्रॉफिट|gains?)|(?:returns?|profits?|munafa|मुनाफा|रिटर्न|प्रॉफिट|gains?)\s*(?:of\s*)?(\d{2,4})\s*(?:%|percent|प्रतिशत)/gu;
   for (const m of text.matchAll(flat)) {
     const n = Number(m[1] ?? m[2]);
-    if (n >= 30) return m[0];
+    // A fund's past yearly return ("पिछले साल 40% रिटर्न") is a fact, not a promise.
+    const around = text.slice(Math.max(0, (m.index ?? 0) - 30), (m.index ?? 0) + m[0].length + 20);
+    if (n >= 30 && !PAST.test(around)) return m[0];
+  }
+  return null;
+}
+
+/** Each group must match somewhere in the text; returns the first group's match. */
+type Combo = { kind: 'fee_before_withdrawal' | 'recovery_fee' | 'prize_fee' | 'deposit_product'; all: RegExp[] };
+function combo(all: RegExp[], text: string): string | null {
+  let first: string | null = null;
+  for (const re of all) {
+    re.lastIndex = 0;
+    const m = re.exec(text);
+    if (!m) return null;
+    first ??= m[0];
+  }
+  return first;
+}
+const FEE = term('tax|taxes|gst|tds|fees?|charges?|security deposit|deposit|commission|शुल्क|फीस|टैक्स');
+const COMBOS: Combo[] = [
+  {
+    // "To move the amount to your bank, the clearing charge is 15,000", "withdraw ke liye pehle 18% GST".
+    kind: 'fee_before_withdrawal',
+    all: [
+      term('withdraw\\S*|nikal\\S*|nikaal\\S*|निकाल\\S*|निकासी|(?:move|transfer) the (?:amount|money|profit|funds?) to your bank|release (?:your |the )?(?:amount|money|profits?|funds?)|payout'),
+      FEE,
+      term('pehle|pahle|first|before|tabhi|only after|once (?:done|paid)|पहले|to (?:withdraw|move|release|unlock|restore|activate|reactivate|enable|unfreeze)|withdrawal (?:has )?(?:failed|blocked|rejected|on hold)'),
+    ],
+  },
+  {
+    kind: 'recovery_fee',
+    all: [
+      term('recover\\S*|wapas (?:dila|karwa|kara)\\S*|वापस (?:दिला|करवा)\\S*|refund karwa\\S*'),
+      term('lost|loss|fraud|scam|scammed|cheated|thag\\S*|ठग\\S*|नुकसान|dooba|duba|doobe|डूब\\S*'),
+      term('fees?|charges?|processing|registration|शुल्क|फीस'),
+    ],
+  },
+  {
+    kind: 'prize_fee',
+    all: [
+      term('lucky draw|lottery|you (?:have )?won|winner|prize|free shares|इनाम|लॉटरी|मुफ्त शेयर'),
+      term('claim|processing|fees?|charges?|शुल्क|फीस'),
+    ],
+  },
+  {
+    // Bank deposits are allowed to say "guaranteed".
+    kind: 'deposit_product',
+    all: [term('fixed deposits?|fds?|recurring deposits?|एफडी|सावधि जमा|post office|ppf|nsc|senior citizens?')],
+  },
+];
+const FIGURE_ROLE = term('actor|actress|cricketer|industrialist|billionaire|finance minister|rbi governor|उद्योगपति|अभिनेता|अभिनेत्री|वित्त मंत्री|क्रिकेटर');
+const FIGURE_CLAIM = term('reveal\\S*|secret|raaz|raz|राज|khud|personally|recommends?|endorse\\S*|live tv|interview|bol (?:rahi|raha|rahe)|खोला');
+
+/**
+ * "Invest 21,000 and earn 1.5 lakh every week", "2L dalo 3 mahine me 6L wapas".
+ * Two money amounts: the first next to an invest word, the second next to an earn word,
+ * the second at least double the first (1.5x if a short period is named). Multi-year spans are skipped.
+ */
+const AMOUNT_RE =
+  /(₹|rs\.?|inr|रु\.?)?\s?(\d{1,3}(?:,\d{2,3})+|\d+(?:\.\d+)?)\s?(k|l|lakhs?|lacs?|cr|crores?|thousand|hazaa?r|हजार|लाख|करोड)?(?![\p{L}\p{N}])/gu;
+const UNIT: Record<string, number> = { k: 1e3, thousand: 1e3, hazar: 1e3, hazaar: 1e3, हजार: 1e3, l: 1e5, lakh: 1e5, lakhs: 1e5, lac: 1e5, lacs: 1e5, लाख: 1e5, cr: 1e7, crore: 1e7, crores: 1e7, करोड: 1e7 };
+const INVEST_VERB = term('invest\\S*|lagao|lagaye|lagakar|lagake|lagaiye|dalo|daalo|deposit|put in|turns?|do|दो|लगाकर|लगाओ|लगाएं|लगाइए|डालो|निवेश');
+const EARN_VERB = term('earn\\S*|kamao|kamaye|kamaen|kamaiye|wapas|milega|milenge|lo|get|receive|into|कमाएं|कमाओ|कमाइए|पाएं|पाओ|पाइए|लो|वापस|मिलेगा|मिलेंगे');
+/** Payout per period: "roz 15000 kamao" on 21000 is 71% a day. Minimum payout/stake ratio per period. */
+const PER_PERIOD: { re: RegExp; min: number }[] = [
+  { re: term('daily|roz|rozana|per day|a day|every day|har din|रोज|रोजाना|प्रतिदिन|हर दिन'), min: 0.02 },
+  { re: term('weekly|per week|a week|every week|har hafte|हर हफ्ते'), min: 0.05 },
+  { re: term('monthly|per month|a month|every month|har mahine|हर महीने'), min: 0.1 },
+];
+/** "ten thousand", "das hazaar", "दस हजार" -> digits, so amounts in words are compared too. */
+const NUM_WORDS: Record<string, string> = {
+  one: '1', ek: '1', एक: '1', two: '2', दो: '2', three: '3', teen: '3', तीन: '3', four: '4', char: '4', चार: '4',
+  five: '5', paanch: '5', panch: '5', पांच: '5', पाँच: '5', ten: '10', das: '10', दस: '10', twenty: '20', bees: '20', बीस: '20',
+  fifty: '50', pachas: '50', पचास: '50',
+};
+const NUM_WORD_RE = new RegExp(
+  `(?<![\\p{L}\\p{M}])(${Object.keys(NUM_WORDS).join('|')}) (thousand|hazaa?r|हजार|lakh|लाख|crore|करोड)`,
+  'gu',
+);
+const SHORT_PERIOD = term('daily|roz|every (?:day|week|month)|per (?:day|week|month)|weekly|monthly|har (?:din|hafte|mahine)|\\d+ (?:days?|din|weeks?|hafte|months?|mahine|mahino)|हर (?:दिन|हफ्ते|महीने)|रोज|\\d+ (?:दिन|महीने|हफ्ते)');
+const LONG_PERIOD = term('years?|yrs?|saal|sal|वर्ष|साल');
+function findMoneyMultiple(raw: string): string | null {
+  const text = raw.replace(NUM_WORD_RE, (_m, n: string, unit: string) => `${NUM_WORDS[n]} ${unit}`);
+  const amounts = [...text.matchAll(AMOUNT_RE)]
+    .filter((m) => m[1] || m[3] || /,/.test(m[2] ?? '') || Number(m[2]) >= 1000)
+    .map((m) => ({
+      start: m.index ?? 0,
+      end: (m.index ?? 0) + m[0].length,
+      value: Number((m[2] ?? '0').replace(/,/g, '')) * (UNIT[m[3] ?? ''] ?? 1),
+    }));
+  const has = (re: RegExp, s: string) => ((re.lastIndex = 0), re.test(s));
+  for (let i = 0; i < amounts.length; i++) {
+    for (let j = i + 1; j < amounts.length; j++) {
+      const a = amounts[i]!;
+      const b = amounts[j]!;
+      if (b.start - a.end > 80 || a.value <= 0) continue;
+      const aWin = text.slice(Math.max(0, a.start - 25), Math.min(b.start, a.end + 25));
+      const bWin = text.slice(Math.max(a.end, b.start - 30), b.end + 30);
+      const span = text.slice(a.start, b.end + 30);
+      if (!has(INVEST_VERB, aWin) || !has(EARN_VERB, bWin) || has(LONG_PERIOD, span)) continue;
+      const ratio = b.value / a.value;
+      const per = PER_PERIOD.find((p) => has(p.re, bWin));
+      if (per ? ratio >= per.min : ratio >= 2 || (ratio >= 1.5 && has(SHORT_PERIOD, span))) {
+        return text.slice(a.start, b.end).trim();
+      }
+    }
   }
   return null;
 }
@@ -99,7 +216,13 @@ function hostOf(url: string): string {
 }
 
 export function extract(input: string): Extraction {
-  const normalized = normalize(input);
+  // UPI links carry words too (payee name, note), percent-encoded: scan them decoded.
+  const linkWords = findUpiUris(input)
+    .map((u) => parseUpiUri(u))
+    .flatMap((r) => (r.ok ? [r.payment.payeeName, r.payment.note] : []))
+    .filter(Boolean)
+    .join(' . ');
+  const normalized = normalize(linkWords ? `${input} . ${linkWords}` : input);
   const signals: Signal[] = [];
   const payees: Payee[] = [];
   let payment: UpiPayment | undefined;
@@ -120,8 +243,20 @@ export function extract(input: string): Extraction {
     signals.push({ kind, phrase });
   }
 
-  const rate = findHighRate(normalized);
+  const rate = findHighRate(normalized) ?? findMoneyMultiple(normalized);
   if (rate) signals.push({ kind: 'high_return_rate', rate });
+
+  for (const c of COMBOS) {
+    const phrase = combo(c.all, normalized);
+    if (phrase) {
+      if (c.kind === 'fee_before_withdrawal' && signals.some((s) => s.kind === c.kind)) continue;
+      signals.push({ kind: c.kind, phrase });
+    }
+  }
+  if (!signals.some((s) => s.kind === 'celebrity')) {
+    const phrase = combo([FIGURE_ROLE, FIGURE_CLAIM], normalized);
+    if (phrase) signals.push({ kind: 'celebrity', person: phrase });
+  }
 
   for (const f of FIGURES) {
     if (f.re.some((re) => ((re.lastIndex = 0), re.test(normalized)))) signals.push({ kind: 'celebrity', person: f.name });
@@ -150,9 +285,13 @@ export function extract(input: string): Extraction {
   }
   for (const payee of payees) {
     signals.push({ kind: 'payee', payee });
-    const named = [payee.name, payment?.payee.id === payee.upi.id ? payment.note : undefined].filter(Boolean).join(' ');
-    if (payee.handle.kind !== 'valid' && named && INVESTMENT_PAYEE_NAME.test(named)) {
-      signals.push({ kind: 'investment_payee_name', name: payee.name ?? named, id: payee.upi.id });
+    if (payee.handle.kind === 'valid') continue;
+    // A payee *name* like "X Securities" is strong evidence; a note like "investment" is weaker.
+    const note = payment?.payee.id === payee.upi.id ? payment.note : undefined;
+    if (payee.name && INVESTMENT_PAYEE_NAME.test(payee.name)) {
+      signals.push({ kind: 'investment_payee_name', name: payee.name, id: payee.upi.id, from: 'name' });
+    } else if (note && INVESTMENT_PAYEE_NAME.test(note)) {
+      signals.push({ kind: 'investment_payee_name', name: note, id: payee.upi.id, from: 'note' });
     }
   }
 

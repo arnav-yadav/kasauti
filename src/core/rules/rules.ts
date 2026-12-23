@@ -17,6 +17,9 @@ export type ReasonKey =
   | 'not_valid_handle'
   | 'not_valid_handle_neutral'
   | 'mcc_mismatch'
+  | 'securities_mcc_not_valid'
+  | 'recovery_fee'
+  | 'prize_fee'
   | 'guaranteed_returns'
   | 'high_return_rate'
   | 'fee_before_withdrawal'
@@ -60,6 +63,7 @@ class Ctx {
       this.has('guaranteed_returns') ||
       this.has('high_return_rate') ||
       this.has('institutional_account') ||
+      this.has('tips_group') ||
       this.has('investment_payee_name') ||
       this.x.payees.some((p) => p.handle.kind === 'valid')
     );
@@ -87,9 +91,12 @@ const payeeRules: Rule = (c) => {
       if (p.mcc && p.mcc !== '6211') out.push(r('mcc_mismatch', 'warn', 2, { payee: id, mcc: p.mcc }));
     } else if (h.kind === 'lookalike') {
       out.push(r('lookalike_handle', 'hard', 0, { payee: id }));
+    } else if (p.mcc === '6211') {
+      // The QR says "securities broker" but the ID is not the @valid kind brokers must use.
+      out.push(r('securities_mcc_not_valid', 'warn', 3, { payee: id }));
     } else if (investNamed.has(id)) {
-      const name = c.all('investment_payee_name').find((s) => s.id === id)?.name ?? '';
-      out.push(r('investment_payee_not_valid', 'warn', 3, { payee: id, name }));
+      const s = c.all('investment_payee_name').find((x) => x.id === id);
+      out.push(r('investment_payee_not_valid', 'warn', s?.from === 'name' ? 3 : 2, { payee: id, name: s?.name ?? '' }));
     } else if (c.investing) {
       out.push(r('not_valid_handle', 'warn', 2, { payee: id }));
     } else {
@@ -103,7 +110,10 @@ const RULES: Rule[] = [
   payeeRules,
   (c) => {
     const s = c.first('guaranteed_returns');
-    return s && c.investing ? [r('guaranteed_returns', 'hard', 0, { phrase: s.phrase })] : [];
+    if (!s || !c.investing) return [];
+    // A bank FD may say "guaranteed 7.25%"; with no implausible rate, that is not a scam sign.
+    if (c.has('deposit_product') && !c.has('high_return_rate')) return [];
+    return [r('guaranteed_returns', 'hard', 0, { phrase: s.phrase })];
   },
   (c) => {
     const s = c.first('high_return_rate');
@@ -112,6 +122,16 @@ const RULES: Rule[] = [
   (c) => {
     const s = c.first('fee_before_withdrawal');
     return s ? [r('fee_before_withdrawal', 'hard', 0, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    const s = c.first('recovery_fee');
+    return s ? [r('recovery_fee', 'hard', 0, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    const s = c.first('prize_fee');
+    return s && (c.has('payment_ask') || c.x.payees.length > 0 || c.investing)
+      ? [r('prize_fee', 'hard', 0, { phrase: s.phrase })]
+      : [];
   },
   (c) => {
     const s = c.first('institutional_account');
@@ -136,7 +156,8 @@ const RULES: Rule[] = [
   },
   (c) => {
     const s = c.first('apk_link');
-    return s ? [r('apk_link', 'warn', c.investing ? 3 : 2, { url: s.url })] : [];
+    // Banks, brokers and payment apps ship through app stores, never as a file in a message.
+    return s ? [r('apk_link', 'warn', 3, { url: s.url })] : [];
   },
   (c) => {
     const s = c.first('short_link');

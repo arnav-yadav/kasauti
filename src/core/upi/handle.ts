@@ -22,8 +22,16 @@ export const VALID_SUFFIXES = {
 
 export type ValidSuffix = keyof typeof VALID_SUFFIXES;
 
-/** Bank parts seen in official SEBI documents. Others may exist; never reject on this alone. */
+/** Bank parts seen in official SEBI documents. */
 export const CONFIRMED_VALID_BANKS = ['hdfc', 'icici'] as const;
+/**
+ * Short codes a UPI-member bank could plausibly use after "@valid". Unconfirmed, so a handle
+ * using one is shown with a "check the bank" note. Any other bank part ("@validhdfcbank",
+ * "@validhdfcc") is treated as an imitation: real handles use a short bank code.
+ */
+export const PLAUSIBLE_VALID_BANKS = [
+  'axis', 'sbi', 'kotak', 'yes', 'idfc', 'indus', 'pnb', 'bob', 'canara', 'union', 'federal', 'rbl', 'au',
+] as const;
 
 export interface UpiId {
   raw: string;
@@ -80,7 +88,9 @@ function fold(s: string): string {
 
 export function classifyHandle(upi: UpiId): HandleClass {
   const m = VALID_RE.exec(upi.id);
-  if (m) {
+  const bankOk = (b: string) =>
+    (CONFIRMED_VALID_BANKS as readonly string[]).includes(b) || (PLAUSIBLE_VALID_BANKS as readonly string[]).includes(b);
+  if (m && bankOk(m[3] ?? '')) {
     const suffix = m[2] as ValidSuffix;
     const bank = m[3] ?? '';
     return {
@@ -91,8 +101,10 @@ export function classifyHandle(upi: UpiId): HandleClass {
       bankConfirmed: (CONFIRMED_VALID_BANKS as readonly string[]).includes(bank),
     };
   }
+  if (m) {
+    return { kind: 'lookalike', why: `"@${upi.host}" is not a known @valid bank handle such as @validhdfc or @validicici` };
+  }
   const host = fold(upi.host);
-  const user = fold(upi.user);
   if (host.startsWith('valid')) {
     return { kind: 'lookalike', why: 'starts with @valid but the part before @ lacks a SEBI suffix such as .brk or .mf' };
   }

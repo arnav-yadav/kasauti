@@ -1,0 +1,127 @@
+/**
+ * Interface copy in English, Hinglish and Hindi. Verdict and reason copy lives in core/copy.
+ * DRAFT: a native Hindi speaker should review the hi and hinglish strings.
+ */
+import type { Lang } from '@/core';
+
+const S = {
+  tab_check: { en: 'Check', hinglish: 'Check', hi: 'जाँचें' },
+  tab_scan: { en: 'Scan & Pay', hinglish: 'Scan & Pay', hi: 'स्कैन और भुगतान' },
+  tab_history: { en: 'History', hinglish: 'History', hi: 'इतिहास' },
+  check_title: { en: 'Check before you pay', hinglish: 'Pay karne se pehle check karo', hi: 'भुगतान से पहले जाँचें' },
+  check_hint: {
+    en: 'Paste an investment message, a UPI ID or a UPI payment link.',
+    hinglish: 'Investment message, UPI ID ya UPI payment link paste karo.',
+    hi: 'निवेश वाला संदेश, UPI ID या UPI भुगतान लिंक पेस्ट करें।',
+  },
+  placeholder: {
+    en: 'e.g. "Guaranteed 5% daily returns, pay to…"',
+    hinglish: 'jaise "Guaranteed 5% daily return, pay karo…"',
+    hi: 'जैसे "रोज़ 5% पक्का मुनाफ़ा, भुगतान करें…"',
+  },
+  paste: { en: 'Paste', hinglish: 'Paste', hi: 'पेस्ट करें' },
+  clear: { en: 'Clear', hinglish: 'Clear', hi: 'मिटाएँ' },
+  check: { en: 'Check', hinglish: 'Check karo', hi: 'जाँचें' },
+  got_scammed: { en: 'Already paid a scammer?', hinglish: 'Scammer ko pay kar diya?', hi: 'ठग को भुगतान कर दिया?' },
+  language: { en: 'Language', hinglish: 'Bhasha', hi: 'भाषा' },
+  scan_title: { en: 'Scan a UPI QR code', hinglish: 'UPI QR scan karo', hi: 'UPI QR कोड स्कैन करें' },
+  scan_hint: {
+    en: 'Kasauti checks who gets the money before your UPI app opens.',
+    hinglish: 'UPI app khulne se pehle Kasauti check karta hai ki paisa kisko ja raha hai.',
+    hi: 'UPI ऐप खुलने से पहले Kasauti जाँचता है कि पैसा किसे जा रहा है।',
+  },
+  camera_needed: {
+    en: 'Kasauti needs the camera to read QR codes. Nothing is recorded or sent.',
+    hinglish: 'QR padhne ke liye camera chahiye. Kuch record ya send nahi hota.',
+    hi: 'QR पढ़ने के लिए कैमरा चाहिए। कुछ भी रिकॉर्ड या भेजा नहीं जाता।',
+  },
+  allow_camera: { en: 'Allow camera', hinglish: 'Camera allow karo', hi: 'कैमरा की अनुमति दें' },
+  not_upi_qr: {
+    en: "That QR code isn't a UPI payment code.",
+    hinglish: 'Yeh QR UPI payment code nahi hai.',
+    hi: 'यह QR कोड UPI भुगतान कोड नहीं है।',
+  },
+  scan_again: { en: 'Scan again', hinglish: 'Phir scan karo', hi: 'फिर से स्कैन करें' },
+  history_title: { en: 'Recent checks', hinglish: 'Recent checks', hi: 'हाल की जाँचें' },
+  history_note: {
+    en: 'Kept on this phone for 30 days. Only the verdict and UPI IDs are saved, never the message.',
+    hinglish: 'Is phone pe 30 din tak rehta hai. Sirf verdict aur UPI ID save hote hain, message nahi.',
+    hi: 'इस फ़ोन पर 30 दिन तक रहता है। सिर्फ़ नतीजा और UPI ID सहेजे जाते हैं, संदेश नहीं।',
+  },
+  history_empty: { en: 'No checks yet.', hinglish: 'Abhi tak koi check nahi.', hi: 'अभी तक कोई जाँच नहीं।' },
+  wipe: { en: 'Delete all', hinglish: 'Sab delete karo', hi: 'सब हटाएँ' },
+  wipe_confirm: { en: 'Tap again to delete', hinglish: 'Delete ke liye phir tap karo', hi: 'हटाने के लिए फिर टैप करें' },
+  from_qr: { en: 'QR code', hinglish: 'QR code', hi: 'QR कोड' },
+  from_text: { en: 'Message', hinglish: 'Message', hi: 'संदेश' },
+  why: { en: 'Why', hinglish: 'Kyun', hi: 'क्यों' },
+  listen: { en: 'Read aloud', hinglish: 'Sun lo', hi: 'सुनें' },
+  stop: { en: 'Stop', hinglish: 'Ruko', hi: 'रोकें' },
+  sebi_check: { en: 'Look up on SEBI Check', hinglish: 'SEBI Check pe dekho', hi: 'SEBI Check पर देखें' },
+  pay_open: { en: 'Open UPI app', hinglish: 'UPI app kholo', hi: 'UPI ऐप खोलें' },
+  pay_hold: {
+    en: 'Hold for 3 s to pay anyway',
+    hinglish: 'Phir bhi pay karna hai? 3 sec dabaye rakho',
+    hi: 'फिर भी भुगतान? 3 सेकंड दबाए रखें',
+  },
+  pay_to: { en: 'Paying', hinglish: 'Pay kar rahe ho', hi: 'भुगतान' },
+  no_upi_app: {
+    en: "No UPI app opened. Pay from your UPI app only after checking.",
+    hinglish: 'Koi UPI app nahi khula. Check karne ke baad hi UPI app se pay karo.',
+    hi: 'कोई UPI ऐप नहीं खुला। जाँच के बाद ही UPI ऐप से भुगतान करें।',
+  },
+  done: { en: 'Done', hinglish: 'Done', hi: 'ठीक है' },
+  nothing_to_check: {
+    en: 'Nothing to check here. Paste a message or scan a QR code first.',
+    hinglish: 'Yahan check karne ko kuch nahi hai. Pehle message paste karo ya QR scan karo.',
+    hi: 'यहाँ जाँचने के लिए कुछ नहीं है। पहले संदेश पेस्ट करें या QR स्कैन करें।',
+  },
+  back_to_check: { en: 'Go to Check', hinglish: 'Check pe jao', hi: 'जाँच पर जाएँ' },
+  disclaimer: {
+    en: 'Independent tool, can be wrong. Not advice. Kasauti is not SEBI, NPCI, RBI or a bank.',
+    hinglish: 'Independent tool hai, galat ho sakta hai. Advice nahi hai. Kasauti SEBI, NPCI, RBI ya bank nahi hai.',
+    hi: 'स्वतंत्र टूल है, गलत हो सकता है। सलाह नहीं है। Kasauti SEBI, NPCI, RBI या बैंक नहीं है।',
+  },
+  help_title: { en: 'Paid a scammer? Act fast', hinglish: 'Scammer ko pay kiya? Jaldi karo', hi: 'ठग को भुगतान किया? तुरंत करें' },
+  help_intro: {
+    en: 'Report within hours. The sooner you report, the better the chance your bank can freeze the money.',
+    hinglish: 'Kuch ghanton mein report karo. Jitni jaldi, utna zyada chance ki bank paisa rok sake.',
+    hi: 'कुछ घंटों में शिकायत करें। जितनी जल्दी, उतनी ज़्यादा संभावना कि बैंक पैसा रोक सके।',
+  },
+  help_1930: { en: 'Call 1930 (cyber fraud helpline)', hinglish: '1930 call karo (cyber fraud helpline)', hi: '1930 पर कॉल करें (साइबर ठगी हेल्पलाइन)' },
+  help_portal: { en: 'Report at cybercrime.gov.in', hinglish: 'cybercrime.gov.in pe report karo', hi: 'cybercrime.gov.in पर शिकायत करें' },
+  help_chakshu: {
+    en: 'Report the call or message on Sanchar Saathi (Chakshu)',
+    hinglish: 'Call ya message Sanchar Saathi (Chakshu) pe report karo',
+    hi: 'कॉल या संदेश की शिकायत संचार साथी (चक्षु) पर करें',
+  },
+  help_scores: {
+    en: 'Complaint about a SEBI-registered firm: SEBI SCORES',
+    hinglish: 'SEBI-registered firm ki complaint: SEBI SCORES',
+    hi: 'SEBI-पंजीकृत कंपनी की शिकायत: SEBI SCORES',
+  },
+  help_sachet: {
+    en: 'Unregistered scheme taking deposits: RBI Sachet',
+    hinglish: 'Unregistered scheme deposit le rahi hai: RBI Sachet',
+    hi: 'अपंजीकृत योजना जमा ले रही है: RBI सचेत',
+  },
+  help_bank: {
+    en: 'Also call your bank and ask them to block the transaction.',
+    hinglish: 'Apne bank ko bhi call karke transaction block karwao.',
+    hi: 'अपने बैंक को भी कॉल करके लेन-देन रुकवाएँ।',
+  },
+} satisfies Record<string, Record<Lang, string>>;
+
+export type StringKey = keyof typeof S;
+export const t = (key: StringKey, lang: Lang): string => S[key][lang];
+
+export const LANG_LABEL: Record<Lang, string> = { en: 'English', hinglish: 'Hinglish', hi: 'हिंदी' };
+/** expo-speech voice language for each UI language. Hinglish is read by the Indian English voice. */
+export const SPEECH_LANG: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN' };
+
+export const LINKS = {
+  sebiCheck: 'https://siportal.sebi.gov.in/intermediary/sebi-check',
+  cybercrime: 'https://cybercrime.gov.in',
+  chakshu: 'https://sancharsaathi.gov.in/sfc/',
+  scores: 'https://scores.sebi.gov.in',
+  sachet: 'https://sachet.rbi.org.in',
+} as const;

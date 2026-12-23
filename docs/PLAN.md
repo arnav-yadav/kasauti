@@ -130,9 +130,22 @@ docs/           PLAN.md, idea.md (the original pitch)
 - 79 tests pass, including a 61-case golden set. Every scam case is caught, with no false alarms.
 - **Caveat:** I wrote the golden set myself, so it is not an independent test.
 
+**Done (second sitting, 23 Dec 2026):**
+- **Independent probes.** Two separate agents wrote unseen messages without seeing the engine.
+  - Probe 1 (100 messages): 44% of scams caught at first, 3 false alarms. After fixing general patterns: 92%, no false alarms.
+  - Probe 2 (80 new messages, run blind after those fixes): **67.5% of scams caught (27/40), 1 false alarm**. This is the honest accuracy figure. After fixing again, all pass.
+  - Both are now regression sets in `src/core/__fixtures__/`. The next accuracy claim needs a third blind probe.
+  - Known limit: early "grooming" messages with no payment ask (a stranger's insider tip, a study-group invite) come out Can't tell. The M2 journey record is meant for these.
+- **Engine fixes:** unknown bank after `@valid` (`@validhdfcbank`) is a look-alike; words inside UPI links (payee name, note) are read; "invest X, earn Y" promises, amounts in words, emoji separators and spaced-out letters; looser fee-before-withdrawal; recovery-fee and prize-fee scams; securities MCC 6211 on a non-@valid ID; bank FD "guaranteed" and a fund's past return no longer flagged.
+- **Screens (plain styling):** Check, Scan & Pay, History (30 days, last 20, two-tap delete), Verdict (reasons, read aloud, SEBI Check, Safe Pay with a 3-second hold on Likely scam), "Got scammed?" sheet, language switch saved on the phone.
+  - Message text goes to the Verdict screen in memory, never in the URL, so it can't leak into web history.
+  - History stores verdict, UPI IDs and reason keys only, never the message.
+- 85 tests pass (engine, golden set, both probes, 4 screen tests); typecheck and lint are clean; the web export builds and works in Chrome.
+- Not done yet: the one onboarding screen; a localised header title; the phone tests.
+
 **Next, in order** (rough sizes; each is one sitting):
-1. **Independent probe** (medium usage): a separate agent writes about 100 unseen messages (scam and genuine, three languages). Fix the misses without breaking the golden set, then repeat once.
-2. **Screens** (largest step):
+1. ~~**Independent probe**~~ (done, see above): a separate agent writes about 100 unseen messages (scam and genuine, three languages). Fix the misses without breaking the golden set, then repeat once.
+2. ~~**Screens**~~ (done, plain styling; onboarding screen still to add):
    - Replace the template screens with Check, Scan & Pay, History and Verdict, plus the "Got scammed?" sheet and the language switch.
    - AsyncStorage history, with a 30-day limit and a wipe button.
    - Plain styling, so the design pass can restyle it.
