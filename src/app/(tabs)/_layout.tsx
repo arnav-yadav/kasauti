@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 
 import { useLang } from '@/state/lang';
 import { t } from '@/ui/strings';
-import { color, type } from '@/ui/theme';
+import { color, font, type } from '@/ui/theme';
 
 export default function TabsLayout() {
   const { lang } = useLang();
@@ -11,10 +11,12 @@ export default function TabsLayout() {
       screenOptions={{
         headerShadowVisible: false,
         headerStyle: { backgroundColor: color.bg },
-        headerTitleStyle: { color: color.text },
-        tabBarActiveTintColor: color.text,
+        headerTitleStyle: { fontFamily: font.semibold, color: color.text },
+        sceneStyle: { backgroundColor: color.bg },
+        tabBarStyle: { backgroundColor: color.surface, borderTopColor: color.border },
+        tabBarActiveTintColor: color.goldLight,
         tabBarInactiveTintColor: color.muted,
-        tabBarLabelStyle: { fontSize: type.small, fontWeight: '600' },
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: type.small },
         tabBarIconStyle: { display: 'none' },
         tabBarIcon: () => null,
       }}>

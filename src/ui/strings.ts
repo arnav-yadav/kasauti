@@ -23,6 +23,13 @@ const S = {
   clear: { en: 'Clear', hinglish: 'Clear', hi: 'मिटाएँ' },
   check: { en: 'Check', hinglish: 'Check karo', hi: 'जाँचें' },
   got_scammed: { en: 'Already paid a scammer?', hinglish: 'Scammer ko pay kar diya?', hi: 'ठग को भुगतान कर दिया?' },
+  result: { en: 'Result', hinglish: 'Result', hi: 'नतीजा' },
+  payee: { en: 'Money goes to', hinglish: 'Paisa jayega', hi: 'पैसा जाएगा' },
+  camera_local: {
+    en: 'The camera stays on this phone. Nothing is uploaded.',
+    hinglish: 'Camera isi phone pe rehta hai. Kuch upload nahi hota.',
+    hi: 'कैमरा इसी फ़ोन पर रहता है। कुछ भी अपलोड नहीं होता।',
+  },
   language: { en: 'Language', hinglish: 'Bhasha', hi: 'भाषा' },
   scan_title: { en: 'Scan a UPI QR code', hinglish: 'UPI QR scan karo', hi: 'UPI QR कोड स्कैन करें' },
   scan_hint: {
@@ -56,7 +63,7 @@ const S = {
   why: { en: 'Why', hinglish: 'Kyun', hi: 'क्यों' },
   listen: { en: 'Read aloud', hinglish: 'Sun lo', hi: 'सुनें' },
   stop: { en: 'Stop', hinglish: 'Ruko', hi: 'रोकें' },
-  sebi_check: { en: 'Look up on SEBI Check', hinglish: 'SEBI Check pe dekho', hi: 'SEBI Check पर देखें' },
+  sebi_check: { en: 'SEBI Check ↗', hinglish: 'SEBI Check ↗', hi: 'SEBI Check ↗' },
   pay_open: { en: 'Open UPI app', hinglish: 'UPI app kholo', hi: 'UPI ऐप खोलें' },
   pay_hold: {
     en: 'Hold for 3 s to pay anyway',

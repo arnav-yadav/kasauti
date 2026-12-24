@@ -7,7 +7,7 @@ import { loadHistory, wipeHistory, type HistoryItem } from '@/state/history';
 import { useLang } from '@/state/lang';
 import { Button, Screen, VerdictBadge, text, useTwoTap } from '@/ui/components';
 import { t } from '@/ui/strings';
-import { color, radius, space } from '@/ui/theme';
+import { color, font, radius, space } from '@/ui/theme';
 
 const LOCALE: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN' };
 
@@ -31,9 +31,10 @@ export default function HistoryScreen() {
         data={items}
         keyExtractor={(i) => i.id}
         contentContainerStyle={styles.body}
+        style={{ backgroundColor: color.bg }}
         ListHeaderComponent={
           <View style={{ gap: space.sm, marginBottom: space.sm }}>
-            <Text style={text.title} accessibilityRole="header">
+            <Text style={text.display} accessibilityRole="header">
               {t('history_title', lang)}
             </Text>
             <Text style={text.muted}>{t('history_note', lang)}</Text>
@@ -43,10 +44,14 @@ export default function HistoryScreen() {
         renderItem={({ item }) => (
           <View style={styles.row}>
             <VerdictBadge kind={item.kind} title={VERDICT_COPY[`${item.kind}_title`][lang]} size="small" />
-            <Text style={text.body} numberOfLines={2}>
-              {item.payees.length ? item.payees.join(', ') : t(item.source === 'qr' ? 'from_qr' : 'from_text', lang)}
-              {item.amount !== undefined ? `  ₹${item.amount.toLocaleString('en-IN')}` : ''}
-            </Text>
+            <View style={styles.rowMain}>
+              <Text style={[text.mono, { flex: 1, color: color.text }]} numberOfLines={2}>
+                {item.payees.length ? item.payees.join(', ') : t(item.source === 'qr' ? 'from_qr' : 'from_text', lang)}
+              </Text>
+              {item.amount !== undefined && (
+                <Text style={[text.mono, styles.amount]}>₹{item.amount.toLocaleString('en-IN')}</Text>
+              )}
+            </View>
             <Text style={text.muted}>
               {t(item.source === 'qr' ? 'from_qr' : 'from_text', lang)} ·{' '}
               {new Date(item.at).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' })}
@@ -70,5 +75,14 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   body: { padding: space.md, gap: space.sm, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  row: { gap: space.xs, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: color.border },
+  row: {
+    gap: space.sm,
+    padding: space.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  rowMain: { flexDirection: 'row', alignItems: 'baseline', gap: space.md },
+  amount: { fontFamily: font.monoSemibold, color: color.text, fontVariant: ['tabular-nums'] },
 });

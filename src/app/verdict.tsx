@@ -7,9 +7,9 @@ import { check, explain, type Severity } from '@/core';
 import { addHistory, toItem } from '@/state/history';
 import { useLang } from '@/state/lang';
 import { peek } from '@/state/pending';
-import { Button, HoldButton, Screen, VerdictBadge, text } from '@/ui/components';
+import { Button, HoldButton, Screen, Stone, Streak, VerdictBadge, text } from '@/ui/components';
 import { LINKS, SPEECH_LANG, t } from '@/ui/strings';
-import { color, radius, space, verdictColor } from '@/ui/theme';
+import { color, font, radius, space, verdictColor } from '@/ui/theme';
 
 const MARK: Record<Severity, { glyph: string; fg: string }> = {
   hard: { glyph: '✕', fg: verdictColor.likely_scam.fg },
@@ -77,16 +77,35 @@ export default function VerdictScreen() {
       </Screen>
     );
   }
+  const c = verdictColor[verdict.kind];
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.body}>
-        <VerdictBadge kind={verdict.kind} title={words.title} />
-        <Text style={text.body}>{words.subtitle}</Text>
+        <Stone>
+          <Streak
+            tint={verdict.kind === 'likely_scam' ? c.fg : color.gold}
+            broken={verdict.kind === 'cant_tell'}
+          />
+          <VerdictBadge kind={verdict.kind} title={words.title} />
+          <Text style={styles.verdictLine}>{words.subtitle}</Text>
+          {p && (
+            <View style={styles.payRow}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={text.label}>{t('payee', lang)}</Text>
+                {p.payeeName ? <Text style={text.strong}>{p.payeeName}</Text> : null}
+                <Text style={text.mono} selectable>
+                  {p.payee.id}
+                </Text>
+              </View>
+              {p.amount !== undefined && <Text style={text.money}>₹{p.amount.toLocaleString('en-IN')}</Text>}
+            </View>
+          )}
+        </Stone>
 
         <View style={styles.card}>
-          <Text style={[text.muted, styles.label]}>{t('why', lang)}</Text>
+          <Text style={text.label}>{t('why', lang)}</Text>
           {words.lines.map((l, i) => (
-            <View key={i} style={styles.line}>
+            <View key={i} style={[styles.line, i > 0 && styles.lineRule]}>
               <Text style={[styles.mark, { color: MARK[l.severity].fg }]} accessibilityElementsHidden>
                 {MARK[l.severity].glyph}
               </Text>
@@ -95,29 +114,33 @@ export default function VerdictScreen() {
           ))}
         </View>
 
-        <Button label={speaking ? t('stop', lang) : t('listen', lang)} variant="secondary" onPress={speak} />
-        <Button label={t('sebi_check', lang)} variant="secondary" onPress={() => Linking.openURL(LINKS.sebiCheck)} />
+        <View style={styles.row}>
+          <Button
+            label={speaking ? t('stop', lang) : t('listen', lang)}
+            variant="secondary"
+            onPress={speak}
+            style={{ flex: 1 }}
+          />
+          <Button
+            label={t('sebi_check', lang)}
+            variant="secondary"
+            onPress={() => Linking.openURL(LINKS.sebiCheck)}
+            style={{ flex: 1 }}
+          />
+        </View>
 
-        {p && (
-          <View style={[styles.card, { gap: space.md }]}>
-            <Text style={text.body}>
-              {t('pay_to', lang)}: {p.payeeName ? `${p.payeeName} · ` : ''}
-              {p.payee.id}
-              {p.amount !== undefined ? `  ₹${p.amount.toLocaleString('en-IN')}` : ''}
-            </Text>
-            {verdict.kind === 'likely_scam' ? (
-              <HoldButton label={t('pay_hold', lang)} onConfirm={pay} />
-            ) : (
-              <Button label={t('pay_open', lang)} onPress={pay} />
-            )}
-            {payFailed && <Text style={text.muted}>{t('no_upi_app', lang)}</Text>}
-          </View>
-        )}
+        {p &&
+          (verdict.kind === 'likely_scam' ? (
+            <HoldButton label={t('pay_hold', lang)} onConfirm={pay} />
+          ) : (
+            <Button label={t('pay_open', lang)} onPress={pay} />
+          ))}
+        {payFailed && <Text style={text.muted}>{t('no_upi_app', lang)}</Text>}
 
         {verdict.kind === 'likely_scam' && (
           <Button label={t('got_scammed', lang)} variant="link" onPress={() => router.push('/help')} />
         )}
-        <Text style={text.muted}>{t('disclaimer', lang)}</Text>
+        <Text style={[text.muted, { fontSize: 13, lineHeight: 19 }]}>{t('disclaimer', lang)}</Text>
       </ScrollView>
     </Screen>
   );
@@ -125,8 +148,26 @@ export default function VerdictScreen() {
 
 const styles = StyleSheet.create({
   body: { padding: space.md, gap: space.md, maxWidth: 640, width: '100%', alignSelf: 'center' },
-  card: { padding: space.md, borderRadius: radius.md, backgroundColor: color.surface, gap: space.sm },
-  label: { fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
-  line: { flexDirection: 'row', gap: space.sm },
-  mark: { width: 18, fontSize: 17, lineHeight: 24, fontWeight: '700', textAlign: 'center' },
+  card: {
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm + 4,
+    borderRadius: radius.md,
+    backgroundColor: color.surface,
+    borderWidth: 1,
+    borderColor: color.border,
+    gap: space.sm,
+  },
+  payRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: space.md,
+    borderTopWidth: 1,
+    borderTopColor: color.border,
+    paddingTop: space.sm + 4,
+  },
+  row: { flexDirection: 'row', gap: space.sm },
+  verdictLine: { fontFamily: font.semibold, fontSize: 20, lineHeight: 28, color: color.text },
+  line: { flexDirection: 'row', gap: space.sm + 4, paddingTop: space.sm },
+  lineRule: { borderTopWidth: 1, borderTopColor: color.hairline },
+  mark: { width: 18, fontSize: 17, lineHeight: 26, fontFamily: font.semibold, textAlign: 'center' },
 });

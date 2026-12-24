@@ -5,9 +5,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput
 
 import { useLang } from '@/state/lang';
 import { stash } from '@/state/pending';
-import { Button, LangSwitch, Screen, text } from '@/ui/components';
+import { Button, LangSwitch, Screen, Stone, text } from '@/ui/components';
 import { t } from '@/ui/strings';
-import { color, radius, space, type } from '@/ui/theme';
+import { color, font, radius, space, type } from '@/ui/theme';
 
 export default function CheckScreen() {
   const { lang } = useLang();
@@ -33,28 +33,31 @@ export default function CheckScreen() {
             </Text>
             <Text style={text.muted}>{t('check_hint', lang)}</Text>
           </View>
-          <TextInput
-            testID="check-input"
-            value={input}
-            onChangeText={setInput}
-            placeholder={t('placeholder', lang)}
-            placeholderTextColor={color.muted}
-            multiline
-            autoCorrect={false}
-            autoCapitalize="none"
-            style={styles.input}
-            textAlignVertical="top"
-          />
-          <View style={styles.row}>
-            <Button label={t('paste', lang)} variant="secondary" onPress={paste} style={{ flex: 1 }} />
-            <Button
-              label={t('clear', lang)}
-              variant="secondary"
-              onPress={() => setInput('')}
-              disabled={!input}
-              style={{ flex: 1 }}
+          <Stone>
+            <TextInput
+              testID="check-input"
+              value={input}
+              onChangeText={setInput}
+              placeholder={t('placeholder', lang)}
+              placeholderTextColor={color.muted}
+              selectionColor={color.gold}
+              multiline
+              autoCorrect={false}
+              autoCapitalize="none"
+              style={styles.input}
+              textAlignVertical="top"
             />
-          </View>
+            <View style={styles.row}>
+              <Button label={t('paste', lang)} variant="secondary" onPress={paste} style={{ flex: 1 }} />
+              <Button
+                label={t('clear', lang)}
+                variant="secondary"
+                onPress={() => setInput('')}
+                disabled={!input}
+                style={{ flex: 1 }}
+              />
+            </View>
+          </Stone>
           <Button testID="check-button" label={t('check', lang)} onPress={go} disabled={!input.trim()} />
           <Button label={t('got_scammed', lang)} variant="link" onPress={() => router.push('/help')} />
         </ScrollView>
@@ -64,17 +67,18 @@ export default function CheckScreen() {
 }
 
 const styles = StyleSheet.create({
-  body: { padding: space.md, gap: space.md, maxWidth: 640, width: '100%', alignSelf: 'center' },
+  body: { padding: space.md, paddingTop: space.lg, gap: space.md + 4, maxWidth: 640, width: '100%', alignSelf: 'center' },
   input: {
     minHeight: 160,
     borderWidth: 1,
     borderColor: color.border,
     borderRadius: radius.md,
     padding: space.md,
+    fontFamily: font.regular,
     fontSize: type.body,
-    lineHeight: 24,
+    lineHeight: 26,
     color: color.text,
-    backgroundColor: color.bg,
+    backgroundColor: color.raised,
   },
   row: { flexDirection: 'row', gap: space.sm },
 });
