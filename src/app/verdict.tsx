@@ -1,13 +1,14 @@
 import * as Speech from 'expo-speech';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { check, explain, type Severity } from '@/core';
 import { addHistory, toItem } from '@/state/history';
 import { useLang } from '@/state/lang';
 import { peek } from '@/state/pending';
 import { Button, HoldButton, Screen, Stone, Streak, VerdictBadge, text } from '@/ui/components';
+import { STORY_NAME, storyFor } from '@/ui/stories';
 import { LINKS, SPEECH_LANG, t } from '@/ui/strings';
 import { color, font, radius, space, verdictColor } from '@/ui/theme';
 
@@ -78,6 +79,7 @@ export default function VerdictScreen() {
     );
   }
   const c = verdictColor[verdict.kind];
+  const story = verdict.kind === 'likely_scam' ? storyFor(verdict.reasons) : undefined;
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.body}>
@@ -114,6 +116,22 @@ export default function VerdictScreen() {
           ))}
         </View>
 
+        {story && (
+          <Pressable
+            testID="story-link"
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/story', params: { kind: story } })}
+            style={({ pressed }) => [styles.storyRow, pressed && { backgroundColor: color.raised }]}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={text.strong}>{t('story_cta', lang)}</Text>
+              <Text style={text.muted}>
+                {STORY_NAME[story][lang]} · {t('story_cards', lang)}
+              </Text>
+            </View>
+            <Text style={styles.chevron}>›</Text>
+          </Pressable>
+        )}
+
         <View style={styles.row}>
           <Button
             label={speaking ? t('stop', lang) : t('listen', lang)}
@@ -131,7 +149,7 @@ export default function VerdictScreen() {
 
         {p &&
           (verdict.kind === 'likely_scam' ? (
-            <HoldButton label={t('pay_hold', lang)} onConfirm={pay} />
+            <HoldButton label={t('pay_hold', lang)} onConfirm={() => router.push({ pathname: '/pause', params: { id } })} />
           ) : (
             <Button label={t('pay_open', lang)} onPress={pay} />
           ))}
@@ -166,6 +184,21 @@ const styles = StyleSheet.create({
     paddingTop: space.sm + 4,
   },
   row: { flexDirection: 'row', gap: space.sm },
+  storyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: 64,
+    paddingHorizontal: space.md,
+    paddingVertical: space.sm + 4,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: color.border,
+    borderLeftWidth: 3,
+    borderLeftColor: color.gold,
+    backgroundColor: color.surface,
+  },
+  chevron: { fontFamily: font.regular, fontSize: 28, color: color.goldLight },
   verdictLine: { fontFamily: font.semibold, fontSize: 20, lineHeight: 28, color: color.text },
   line: { flexDirection: 'row', gap: space.sm + 4, paddingTop: space.sm },
   lineRule: { borderTopWidth: 1, borderTopColor: color.hairline },

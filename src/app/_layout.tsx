@@ -31,6 +31,8 @@ function RootStack() {
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="verdict" options={{ title: t('result', lang) }} />
+      <Stack.Screen name="pause" options={{ title: '' }} />
+      <Stack.Screen name="story" options={{ presentation: 'modal', title: t('story_cta', lang) }} />
       <Stack.Screen name="help" options={{ presentation: 'modal', title: t('got_scammed', lang) }} />
     </Stack>
   );
