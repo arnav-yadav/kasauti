@@ -1,6 +1,7 @@
 {
   "name": "kasauti",
   "version": "0.1.0",
+  "license": "MIT",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/ibm-plex-mono": "^0.4.2",

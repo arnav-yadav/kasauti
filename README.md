@@ -142,7 +142,7 @@ docs/PLAN.md    the build plan and progress notes
 > [!NOTE]
 > Loss figures come from news reports of I4C and NCRP data, and totals differ by source. The `@valid` rule is from SEBI's circular of 11 June 2025, live since 1 October 2025.
 
-No licence has been chosen yet, so all rights are reserved for now.
+Released under the [MIT licence](LICENSE).
 
 ---
 
