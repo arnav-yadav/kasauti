@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/arnav-yadav/kasauti/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/arnav-yadav/kasauti/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo SDK 58">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript strict">
   <img src="https://img.shields.io/badge/runs-on%20the%20phone-C8A04A?style=for-the-badge" alt="Runs on the phone">
@@ -74,6 +75,8 @@ Rules decide, not a model. Extractors turn the text into typed signals; rules tu
 - **Messages are never stored.** History keeps the verdict, the UPI IDs and the amount, for 30 days and at most 20 checks. *Delete all* clears it.
 - **Messages never go in a URL.** The checked text is handed between screens in memory, so it never lands in browser history on the web build.
 - **The camera stays on the phone.** QR codes are decoded on the device.
+
+The full details are in [PRIVACY.md](PRIVACY.md).
 
 ## Accuracy so far
 

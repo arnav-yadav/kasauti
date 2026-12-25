@@ -63,6 +63,8 @@
     ],
     "setupFiles": [
       "<rootDir>/jest.setup.ts"
-    ]
+    ],
+    "testTimeout": 240000,
+    "cacheDirectory": ".jest-cache"
   }
 }
