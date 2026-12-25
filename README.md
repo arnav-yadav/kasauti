@@ -1,143 +1,148 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Kasauti: knows why you're paying, and pauses investment scams before the PIN" width="100%">
+  <img src="assets/hero.svg" alt="Kasauti: checks an investment payment before you pay" width="100%">
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/track-FinTech%20%26%20Commerce-238636?style=for-the-badge" alt="Track: FinTech and Commerce">
-  <img src="https://img.shields.io/badge/AI-on--device%20NPU-1f6feb?style=for-the-badge" alt="On-device NPU AI">
-  <img src="https://img.shields.io/badge/works-offline-8957e5?style=for-the-badge" alt="Works offline">
-  <img src="https://img.shields.io/badge/platform-Android-3ddc84?style=for-the-badge&logo=android&logoColor=white" alt="Android">
-  <img src="https://img.shields.io/badge/status-Round%201%20idea-f2cc60?style=for-the-badge" alt="Status: Round 1 idea">
+  <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo SDK 58">
+  <img src="https://img.shields.io/badge/TypeScript-strict-3178c6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript strict">
+  <img src="https://img.shields.io/badge/runs-on%20the%20phone-C8A04A?style=for-the-badge" alt="Runs on the phone">
+  <img src="https://img.shields.io/badge/backend-none-17181A?style=for-the-badge" alt="No backend">
+  <img src="https://img.shields.io/badge/languages-EN%20·%20हिंदी%20·%20Hinglish-8957e5?style=for-the-badge" alt="English, Hindi, Hinglish">
 </p>
 
 <p align="center">
-  <a href="#the-problem">Problem</a> ·
-  <a href="#the-scam-chain-and-where-kasauti-steps-in">Scam chain</a> ·
-  <a href="#what-kasauti-does">How it works</a> ·
-  <a href="#what-the-phone-does">On the phone</a> ·
-  <a href="#why-it-is-different">Why it's different</a> ·
-  <a href="#feasibility">Feasibility</a>
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#how-it-decides">How it decides</a> ·
+  <a href="#privacy">Privacy</a> ·
+  <a href="#accuracy-so-far">Accuracy</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 > [!IMPORTANT]
-> **Kasauti is the first thing on your phone that knows *why* you're paying.** It follows an investment scam across apps, from deepfake ad to "VIP tips" group to fake trading app, and **pauses the payment before the PIN** when investment money is about to go to a UPI handle that is not SEBI's `@valid`, or a bank account SEBI Check does not recognise.
+> **Kasauti checks an investment payment before you pay.** Paste a message or scan a UPI QR code, and it gives one of three verdicts, says why in English, हिंदी or Hinglish, and pauses the payment when the money is heading somewhere a registered broker or fund would never collect it.
 
-<sub>iQOO Builders Cup 2026 · FinTech and Commerce track · Round 1 idea. No code yet: the prototype is built during the hackathon window.</sub>
+Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quarters of it went to investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930); totals differ by source). Since October 2025, SEBI-registered brokers and funds collect money through special `@valid` UPI IDs. Kasauti turns that rule, plus the usual scam script, into a check anyone can run in a few seconds.
 
-## The problem
+<sub>A personal project, built solo. It started as an idea for the iQOO Builders Cup 2026. Status: milestone 1 (the checker) is built; not yet tested on a real phone.</sub>
 
-Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quarters of it went to investment scams ([ThePrint](https://theprint.in/india/cybercrime-saw-24-spike-in-2025-indians-lost-rs-22495-crore-mainly-in-investment-scams/2859930)). Reported totals differ by source.
+## Screens
 
-- **Who has it.** Mostly working adults: in I4C data for six months of 2025, 76% of investment-scam victims were aged 30–60 and 8.6% were over 60 ([Business Today](https://www.businesstoday.in/india/story/over-30000-indians-duped-in-investment-scams-bengaluru-delhi-ncr-hyderabad-worst-hit-499542-2025-10-25)).
-- **How the money moves.** Small first deposits grow into large UPI, RTGS and IMPS transfers to rented mule accounts. One Thane resident made 21 transfers totalling ₹2.02 crore ([Free Press Journal](https://www.freepressjournal.in/mumbai/63-year-old-thane-resident-loses-2-crore-in-bogus-stock-market-app-fraud)).
-- **Why current tools miss it.** The DoT Fraud Risk Indicator scores the payee's phone number, so fresh mule accounts pass ([Business Standard](https://www.business-standard.com/finance/news/govt-upi-apps-to-lay-real-time-digital-tripwire-for-every-payment-tap-125062601229_1.html)). Google's warning for finance apps fires only during calls with screen sharing ([Google](https://blog.google/security/android-expands-pilot-in-call-scam-protection-financial-apps/)). Scam detectors judge one message in one app. None knows why the user is paying.
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/check.png" width="180" alt="Check screen with a pasted scam message"><br><sub>Check</sub></td>
+    <td align="center"><img src="docs/screenshots/verdict-scam.png" width="180" alt="Likely scam verdict with reasons"><br><sub>Likely scam</sub></td>
+    <td align="center"><img src="docs/screenshots/pause.png" width="180" alt="Pause screen asking if someone is guiding you"><br><sub>The pause</sub></td>
+    <td align="center"><img src="docs/screenshots/story.png" width="180" alt="Story card explaining the fake profits scam"><br><sub>How this scam works</sub></td>
+    <td align="center"><img src="docs/screenshots/verdict-hindi.png" width="180" alt="Matches SEBI format verdict in Hindi"><br><sub>हिंदी</sub></td>
+  </tr>
+</table>
 
-## The scam chain and where Kasauti steps in
+<sub>Screenshots from the web build at phone size. Names, IDs and amounts are made up.</sub>
 
-```mermaid
-flowchart LR
-    subgraph Scam["How the scam unfolds"]
-        A["1. Deepfake ad<br/>A trusted face promises big returns"] --> B["2. VIP tips group<br/>WhatsApp or Telegram"]
-        B --> C["3. Fake trading app<br/>Shows invented profits"]
-        C --> D["4. Payment<br/>UPI or bank transfer to a mule account"]
-        D --> E["5. More fees<br/>'Tax' and withdrawal fees, again and again"]
-    end
-    subgraph K["Kasauti on the phone: risk builds step by step"]
-        KA["Reads the pitch<br/>Hinglish intent extraction on the NPU"]
-        KB["Flags the group invite<br/>Adds to the private journey record"]
-        KC["Checks the app against SEBI lists"]
-        KD["Pauses before the PIN if not @valid<br/>or a bank account SEBI Check can't verify"]
-        KE["Spots the rising-payment pattern<br/>from the user's own payment alerts"]
-    end
-    A -.-> KA
-    B -.-> KB
-    C -.-> KC
-    D -.-> KD
-    E -.-> KE
-    style KD stroke-width:3px
-```
+## What it does
 
-> [!TIP]
-> The scam needs every step to succeed, and Kasauti only has to break one. **The pause before payment is the step that saves the money.**
+- **Check.** Paste a WhatsApp or Telegram message, a UPI ID or a `upi://` payment link.
+- **Scan & Pay.** Scan a UPI QR code. Kasauti checks it before your UPI app opens, then hands off to it.
+- **Three verdicts, with reasons.** Every verdict lists the rules that fired, in plain words.
+- **A pause before paying past a scam verdict.** You hold a button for 3 seconds, then answer one question: *is someone telling you what to tap right now?* If yes, Kasauti stops there and offers 1930, the cyber-fraud helpline.
+- **How this scam works.** Three short cards for the scam it spotted: fake profits, recovery fees, prize fees or a lookalike SEBI ID.
+- **Read aloud** in the chosen language, and a link to SEBI Check for the final word.
+- **Already paid?** Steps for 1930, cybercrime.gov.in, Chakshu, SEBI SCORES and RBI Sachet.
+- **History** of the last 30 days, kept on the phone.
 
-## What Kasauti does
+## How it decides
 
-Kasauti builds a private picture of why the user is paying, and rules decide when to pause. The on-device model reads and explains; it never decides alone.
+Rules decide, not a model. Extractors turn the text into typed signals; rules turn the signals into weighted reasons; the reasons give the verdict.
 
-**Three ways in**
+| Verdict | When | Look |
+|---|---|---|
+| **Likely scam** | A serious sign on its own (a lookalike `@valid` ID, a fee to withdraw or recover money), or enough warning signs together | Red stamp, "Don't pay yet", hold for 3 s, then the pause |
+| **Can't tell** | Nothing proves it safe or a scam. This is not a "safe" verdict | Amber stamp |
+| **Matches SEBI format** | The payee is a well-formed `@valid` UPI ID and nothing else is wrong | Green stamp, gold streak |
 
-1. **Safe Pay.** Scan a UPI QR or open a payment link, or enter an account number and IFSC, through Kasauti. It checks the payee, pauses if needed, then hands off to the user's UPI or bank app.
-2. **Share to check.** Share any message, screenshot or link to Kasauti. No special permission.
-3. **Guardian mode and SDK.** With consent, Kasauti reads the user's own bank SMS and payment notifications. Banks, brokers and UPI apps can call it before confirming a payment.
+**Signals it looks for** include guaranteed or impossible returns ("5% daily", "double in 30 days"), fees before a withdrawal, recovery and prize fees, "VIP tips" groups, institutional-account pitches, public-figure endorsements, APK links, urgency, and investment payees that are not `@valid`. It handles Hinglish, Devanagari, spaced-out letters and emoji noise.
 
-**Signals**
-
-1. **Pitch intent.** A small language model on the NPU extracts, in Hindi, Hinglish and English: is this an investment, what returns are claimed, how urgent, whose name is used.
-2. **Journey.** Ad, tips group and trading app are linked into one risk score that stays on the phone.
-3. **Payment sequence.** New personal accounts, rising amounts and payments labelled "tax" or "withdrawal fee".
-4. **Payee check.** SEBI's `@valid` handles for UPI ([SEBI](https://www.sebi.gov.in/sebi_data/attachdocs/oct-2025/1759322811695.pdf), [Groww](https://groww.in/blog/what-are-validated-upi-handles-and-sebi-check-tool)), and SEBI Check or cached lists for bank accounts.
-
-**The pause.** When investment context meets an unregistered payee, Kasauti pauses before the PIN for UPI, or before the user confirms a bank transfer. It explains by voice in the user's language and offers a SEBI Check lookup. The user can continue after a short wait. An opt-in alert, with a short journey summary if agreed at setup, can go to a family member.
-
-**Planned extras.** On-device matching of commonly impersonated Indian public figures, and guardian-mode reading of payment screens.
-
-## What the phone does
-
-Everything runs on the phone and works offline; only an alert the user approves leaves the device.
-
-| Phone capability | Role in Kasauti |
-| --- | --- |
-| NPU | Runs the quantised language model for Hinglish intent extraction and explanations |
-| Camera | Scans UPI QR codes for Safe Pay |
-| Share sheet | Checks any message, image or link without permissions |
-| On-device OCR | Reads text inside screenshots |
-| SMS and notifications (guardian mode) | Reads the user's own payment alerts to spot the rising-payment pattern |
-| Text-to-speech | Reads the explanation aloud |
-| Local storage | Private journey record, cached SEBI and NSE lists |
-
-## Why it is different
-
-- **It knows why you're paying.** No other tool links the ad, the tips group, the app and the payment.
-- **It uses SEBI's own rule.** Legitimate investment money goes to `@valid` handles or registered accounts, which gives a clear, explainable trigger.
-- **It covers bank transfers, where the large sums go,** not just UPI.
-- **It catches fresh mule accounts** through the payment pattern, where blocklists and phone-number scores miss them.
-- **It does not try to spot deepfakes.** A perfect fake still fails the payee check.
-
-## Feasibility
-
-The core is rules plus cached lists, with one small on-device model, so it does not depend on any detector being right.
-
-| Prototype day | What we build |
-| --- | --- |
-| 1 | Safe Pay (UPI QR, payment links, account and IFSC entry) and share-to-check with OCR |
-| 2 | Hinglish intent extraction with a quantised model on the NPU |
-| 3 | `@valid` and SEBI rules, cached lists, journey and payment-sequence risk |
-| 4 | Pause screen, voice explanation, family alert; test guardian-mode screen reading |
-| 5 | Evaluation, battery and heat profiling, demo video |
-
-**How we will measure it.** Recreated scam and genuine finance messages, using fictional names and faces. We will report precision, recall, response time and battery use, and quote no numbers we have not measured.
-
-## Impact and adoption
-
-- **Who it protects.** Working adults who invest on their phones, and parents protected through guardian mode.
-- **Who adopts it.** Cyber-fraud insurers, who pay these claims; brokers and mutual funds, as investor protection; banks and UPI apps through the SDK.
-- **What changes.** A short pause and a plain explanation before the money leaves, instead of finding out after the "profits" stop.
-
-## Limits we design around
-
-<details>
-<summary><b>Four platform and policy limits, and how Kasauti works around each</b></summary>
-<br>
-
-- **Other apps' payment screens may be hidden from us.** Safe Pay works without reading them; screen reading is a tested extra.
-- **Sideloaded apps need "Allow restricted settings" for SMS, notification and accessibility access** ([Google](https://support.google.com/android/answer/12623953?hl=en)). Share-to-check and Safe Pay need none, and the SDK route avoids it.
-- **`@valid` is mandatory for intermediaries, not for every payment.** A payee outside it is a risk signal, not proof.
-- **Crypto purchases fall outside SEBI rules.** There, Kasauti relies on journey and payment-pattern risk.
-
-</details>
+**What the `@valid` check means.** The format is `<name>.<category>@valid<bank>`, for example `zenith.brk@validhdfc`, where `brk` means stock broker. Kasauti checks the format and spots lookalikes such as `@validhdfcc`. It cannot confirm that a firm is registered: there is no public list of `@valid` IDs and SEBI Check has no API. So **Kasauti never says "verified"**, and every verdict links to SEBI Check.
 
 > [!NOTE]
-> Loss and victim figures come from news reports of I4C and NCRP data, and totals differ by source. No accuracy figures appear here because none have been measured yet.
+> A missing `@valid` is a warning, not proof. It is still optional for investors to use, and many advisers don't have one yet.
+
+## Privacy
+
+- **Everything runs on the phone.** There is no backend, no account, no analytics and no network call from the app itself. The only links that open are the ones you tap (SEBI Check, cybercrime.gov.in and others).
+- **Messages are never stored.** History keeps the verdict, the UPI IDs and the amount, for 30 days and at most 20 checks. *Delete all* clears it.
+- **Messages never go in a URL.** The checked text is handed between screens in memory, so it never lands in browser history on the web build.
+- **The camera stays on the phone.** QR codes are decoded on the device.
+
+## Accuracy so far
+
+I test against messages I didn't write, then fix the misses and keep them as regression tests.
+
+| Test set | Messages | Result |
+|---|---|---|
+| Golden set (written with the rules) | 58 | All pass |
+| Blind probe 1 (written by a separate agent) | 100 | 44% of scams caught at first, 3 false alarms; 92% and none after fixes |
+| **Blind probe 2 (unseen until the run)** | **80** | **27 of 40 scams caught (67.5%), 1 false alarm** |
+
+The honest number is probe 2's: **about two-thirds of unseen scams caught**. Both probes now pass in full, but the next accuracy claim needs a fresh blind set. The known gap is early "grooming" messages that make no payment ask yet; they come out as *Can't tell*. The planned journey tracking is meant to catch those.
+
+## Run it
+
+Needs Node 22.13+ or 24.3+.
+
+```bash
+git clone https://github.com/arnav-yadav/kasauti.git
+cd kasauti
+npm install
+npx expo start          # then scan the QR code with Expo Go (Android or iPhone)
+npx expo start --web    # or open the checker in a browser
+```
+
+```bash
+npm test                # 92 tests: rules engine, golden set, both blind probes, screen flows
+npm run typecheck
+npm run lint
+```
+
+Scan & Pay needs a real phone with a camera and a UPI app installed. On iPhone, whether UPI apps accept `upi://` links from another app is not yet confirmed.
+
+## Project layout
+
+```
+src/
+  app/          Expo Router screens: Check, Scan & Pay, History, Verdict, Pause, Story, Help
+  core/         the rules engine, pure TypeScript with no React Native imports
+    upi/        upi:// links and @valid handle parsing
+    signals/    normaliser, phrase lists, extractors
+    rules/      rules as typed data, with weights and severities
+    copy/       reason text in English, Hinglish and Hindi
+    __fixtures__/  golden set and both blind probes
+  state/        language, history and the in-memory hand-off between screens
+  ui/           Stone theme, components, interface strings, story cards
+docs/PLAN.md    the build plan and progress notes
+```
+
+**Design.** The theme is called Stone, after the name: a *kasauti* is the black touchstone a jeweller rubs gold on to test it. Dark matte surfaces stand for the stone, and one gold streak is the only accent colour. The verdict lands as a stamp, and buttons that commit you to something sink when pressed. Type is IBM Plex Sans Devanagari, which covers Latin, Devanagari and ₹ in one family, with IBM Plex Mono for amounts and UPI IDs.
+
+## Roadmap
+
+| | Scope | Status |
+|---|---|---|
+| **M1** | Rules engine, Check, Scan & Pay, the pause, story cards, history, three languages, web build | Built; phone testing next |
+| **M2** | Share a message straight from WhatsApp; journey record so risk builds over several steps; reading your own payment notifications (Android, opt-in); bundled SEBI register if SEBI permits | Planned |
+| **M3** | A small on-device language model that can only *add* evidence to the rules, never decide alone | Planned |
+
+## Limits
+
+- It is an independent tool and can be wrong. It is not advice, and Kasauti is not SEBI, NPCI, RBI or a bank.
+- The Hindi and Hinglish copy is a draft and still needs a native speaker's review.
+- Crypto purchases fall outside SEBI's rules, so the `@valid` check does not apply to them.
+
+> [!NOTE]
+> Loss figures come from news reports of I4C and NCRP data, and totals differ by source. The `@valid` rule is from SEBI's circular of 11 June 2025, live since 1 October 2025.
+
+No licence has been chosen yet, so all rights are reserved for now.
 
 ---
 
