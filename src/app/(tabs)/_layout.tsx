@@ -1,11 +1,15 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 
 import { useLang } from '@/state/lang';
+import { useOnboard } from '@/state/onboard';
 import { t } from '@/ui/strings';
 import { color, font, type } from '@/ui/theme';
 
 export default function TabsLayout() {
   const { lang } = useLang();
+  const { onboarded } = useOnboard();
+  if (!onboarded) return <Redirect href="/welcome" />;
   return (
     <Tabs
       screenOptions={{

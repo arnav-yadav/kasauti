@@ -20,6 +20,7 @@ Kasauti does not read your SMS, notifications, contacts, location or other apps.
 | What | Why | How long |
 |---|---|---|
 | Your language choice | So the app opens in your language | Until you change it or uninstall |
+| Whether you have seen the welcome screen | So it only shows once | Until you uninstall |
 | History of recent checks: the verdict, the date and time, whether it came from a message or a QR code, the UPI IDs found, the amount (from a payment link) and the names of the rules that fired | So you can look back at what you checked | 30 days, and at most 20 checks. **Delete all** on the History tab removes it at once. |
 
 **The message text itself is never stored**, not in history and not anywhere else. Between screens it is held in memory only, and it is never put in a URL, so on the web version it does not end up in your browser history.

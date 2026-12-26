@@ -57,6 +57,23 @@ const S = {
   pause_call: { en: 'Call 1930', hinglish: '1930 call karo', hi: '1930 पर कॉल करें' },
   pause_continue: { en: 'Continue to UPI app', hinglish: 'UPI app pe jao', hi: 'UPI ऐप पर जाएँ' },
   pause_cancel: { en: "Don't pay", hinglish: 'Pay mat karo', hi: 'भुगतान न करें' },
+  welcome_sub: { en: 'The touchstone for your payments', hinglish: 'Aapke payments ki kasauti', hi: 'आपके भुगतान की कसौटी' },
+  welcome_1: {
+    en: 'Paste an investment message or scan a UPI QR code before you pay.',
+    hinglish: 'Pay karne se pehle investment message paste karo ya UPI QR scan karo.',
+    hi: 'भुगतान से पहले निवेश वाला संदेश पेस्ट करें या UPI QR स्कैन करें।',
+  },
+  welcome_2: {
+    en: 'You get one of three verdicts and the reasons. It never says "verified": confirm big payments on SEBI Check.',
+    hinglish: 'Teen mein se ek verdict aur uski wajah milegi. Yeh kabhi "verified" nahi kehta: bade payment SEBI Check pe confirm karo.',
+    hi: 'तीन में से एक नतीजा और उसकी वजह मिलेगी। यह कभी "verified" नहीं कहता: बड़े भुगतान SEBI Check पर पक्का करें।',
+  },
+  welcome_3: {
+    en: 'Everything is checked on this phone. Messages are never saved or sent anywhere.',
+    hinglish: 'Sab kuch isi phone pe check hota hai. Message kabhi save ya kahin bheja nahi jaata.',
+    hi: 'सब कुछ इसी फ़ोन पर जाँचा जाता है। संदेश कभी सेव या कहीं भेजे नहीं जाते।',
+  },
+  welcome_start: { en: 'Start', hinglish: 'Shuru karo', hi: 'शुरू करें' },
   language: { en: 'Language', hinglish: 'Bhasha', hi: 'भाषा' },
   scan_title: { en: 'Scan a UPI QR code', hinglish: 'UPI QR scan karo', hi: 'UPI QR कोड स्कैन करें' },
   scan_hint: {

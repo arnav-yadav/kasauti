@@ -10,6 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { LangProvider, useLang } from '@/state/lang';
+import { OnboardProvider, useOnboard } from '@/state/onboard';
 import { t } from '@/ui/strings';
 import { color, font } from '@/ui/theme';
 
@@ -20,6 +21,14 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 function RootStack() {
   const { lang } = useLang();
+  const onboard = useOnboard();
+
+  // Keep the splash screen up until fonts and the saved onboarding flag are both ready.
+  useEffect(() => {
+    if (onboard.ready) SplashScreen.hideAsync().catch(() => {});
+  }, [onboard.ready]);
+  if (!onboard.ready) return null;
+
   return (
     <Stack
       screenOptions={{
@@ -31,6 +40,7 @@ function RootStack() {
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="verdict" options={{ title: t('result', lang) }} />
+      <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="pause" options={{ title: '' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', title: t('story_cta', lang) }} />
       <Stack.Screen name="help" options={{ presentation: 'modal', title: t('got_scammed', lang) }} />
@@ -47,15 +57,13 @@ export default function RootLayout() {
   });
   const ready = loaded || !!error; // if fonts fail, fall back to system fonts rather than a blank app
 
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
-
   if (!ready) return null;
   return (
     <LangProvider>
-      <StatusBar style="light" />
-      <RootStack />
+      <OnboardProvider>
+        <StatusBar style="light" />
+        <RootStack />
+      </OnboardProvider>
     </LangProvider>
   );
 }

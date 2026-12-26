@@ -169,11 +169,9 @@ docs/           PLAN.md, idea.md (the original pitch)
 - **CI** (`.github/workflows/ci.yml`): typecheck, lint, tests and a web build on every push and pull request.
   - On a cold run the screen tests compile the whole app inside the test (about 2 minutes), so the config adds a 240 s test timeout, a cached Jest transform directory, and 2 workers. A cold run takes about 78 s.
 - **GitHub Pages:** `app.config.js` sets `experiments.baseUrl` from `EXPO_BASE_URL`, used only by the Pages build. The live site was tested end to end, including the 3-second hold, the pause and the stories.
-- 92 tests pass (engine, golden set, both probes, 6 screen-flow tests, story selection and copy coverage).
+- 93 tests pass (engine, golden set, both probes, 7 screen-flow tests including first launch, story selection and copy coverage).
 - **Still not done:**
-  - the onboarding screen;
-  - the ESLint rule that keeps React Native out of `core/`;
-  - a native Hindi speaker's review of the new pause and story copy;
+  - a native Hindi speaker's review of the new pause, story and welcome copy;
   - anything on a real phone.
 
 **Next, in order** (rough sizes; each is one sitting):
@@ -193,9 +191,9 @@ docs/           PLAN.md, idea.md (the original pitch)
    - `design-taste-frontend` for the web build.
    - The owner picks one direction, which is then applied.
 5. ~~**Repo**~~ (done 25–26 Dec, except the `core/` lint rule): README, `PRIVACY.md`, MIT `LICENSE`, CI and GitHub Pages, all pushed.
-6. **Small leftovers (one sitting):**
-   - The onboarding screen.
-   - A localised header title.
-   - The ESLint rule that keeps React Native imports out of `core/`.
-   - Stone grain texture, if it still feels needed after phone testing.
+6. ~~**Small leftovers**~~ (done 26 Dec):
+   - **Onboarding:** a welcome screen on first launch, with the language switch, three plain points (what to paste, never "verified", nothing leaves the phone) and Start. It shows once; the flag is saved on the phone.
+   - **Localised header titles:** already done with the Stone pass (for example "नतीजा" on Verdict).
+   - **`core/` lint rule:** `no-restricted-imports` in `eslint.config.js` blocks React, React Native, Expo and `@/` app imports in `src/core/`.
+   - **Stone grain texture:** still waiting on phone testing, as planned.
 7. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
