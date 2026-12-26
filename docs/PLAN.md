@@ -271,5 +271,14 @@ docs/           PLAN.md, idea.md (the original pitch)
    - Test register: `src/core/__fixtures__/register.ts` (all-9s numbers, invented names). 119 tests pass.
    - **Not built yet, on purpose:** the scraper's page-reading part. Writing it without looking at SEBI's real pages would be guesswork, so it waits until permission, when the pages can be studied. `data/sebi-register*.json` is in `.gitignore` as a guard.
    - **Waiting on the owner:** send the permission request to SEBI.
+   - **Shipped (27 Dec):** pushed as `94f764f`; CI passed and the GitHub Pages site has Copy number. The Android APKs built on 26 Dec don't include it yet; the next EAS build will.
 
-8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
+   **Where M2 stands (27 Dec):**
+   | Step | State | Next |
+   |---|---|---|
+   | 1. Share into Kasauti | Built; in both APKs | Owner tests on the Realme 7: a real WhatsApp message and screenshot, English and Hindi |
+   | 2. Journey record | Built; in both APKs | Covered by the same phone test |
+   | 3. Payment alerts | Logging build ready | Owner: a week of logging, then the go/no-go check |
+   | 4. SEBI register | Copy number shipped; engine on test data | Owner sends the request to SEBI; the scraper and real data wait for permission |
+
+8. **Later (M2/M3):** see the milestones above.
