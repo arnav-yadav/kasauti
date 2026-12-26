@@ -196,4 +196,20 @@ docs/           PLAN.md, idea.md (the original pitch)
    - **Localised header titles:** already done with the Stone pass (for example "नतीजा" on Verdict).
    - **`core/` lint rule:** `no-restricted-imports` in `eslint.config.js` blocks React, React Native, Expo and `@/` app imports in `src/core/`.
    - **Stone grain texture:** still waiting on phone testing, as planned.
-7. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
+7. **M2, step 1: share into Kasauti (started 26 Dec).** Decisions agreed with the owner:
+   - **Android first.** The iOS share extension needs an App Group, which very likely needs a paid Apple Developer account, so it waits.
+   - **Text, links and screenshots.**
+   - **Straight to the verdict;** History marks it "Shared message" or "Screenshot".
+   - **EAS cloud builds** on the owner's personal Expo account (`@arnavyadav02/kasauti`); `eas.json` has `development` and `preview` (standalone APK) profiles.
+
+   Built:
+   - `expo-sharing` (SDK 58, experimental) with Android share filters for `text/plain` and `image/*`. The share opens `kasauti://expo-sharing`, which is the route `src/app/expo-sharing.tsx`.
+   - It reads the **raw** payloads only. Expo's `useIncomingShare` hook resolves them, which would fetch shared scam links over the network.
+   - Screenshots are read by a local Expo module, `modules/kasauti-ocr` (Kotlin, ML Kit's bundled Devanagari model, which also reads Latin). It loads optionally, so Expo Go, the web build and the tests still work; without it the screen explains what to do instead.
+   - The share is cleared after reading. The text then lives only in memory, like a pasted message.
+   - `PRIVACY.md` covers sharing and ML Kit's own usage metrics.
+   - 96 tests pass, including three share-flow tests (text, screenshot, no OCR).
+   - Since `expo-dev-client` was added, use `npx expo start --go` to keep using Expo Go on the iPhone.
+
+   Next: install the preview APK on the Realme 7, share a real WhatsApp message and screenshot (English and Hindi), and note OCR quality and speed. Then the rest of M2 (journey record, payment notifications, SEBI register).
+8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
