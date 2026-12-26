@@ -151,6 +151,16 @@ export const REASON_COPY: Table<ReasonKey> = {
     hinglish: '"{number}" SEBI registration number ka sahi format nahi hai.',
     hi: '"{number}" SEBI रजिस्ट्रेशन नंबर का सही फॉर्मेट नहीं है।',
   },
+  journey_pitch: {
+    en: 'In the last two weeks you checked an investment pitch (a tips group or big returns). Scams often start that way and end with a payment like this one.',
+    hinglish: 'Pichhle do hafton mein aapne ek investment pitch check kiya tha (tips group ya bada return). Scam aksar aise shuru hote hain aur aise hi payment pe khatam hote hain.',
+    hi: 'पिछले दो हफ़्तों में आपने निवेश का लालच देने वाला संदेश जाँचा था (टिप्स ग्रुप या बड़ा मुनाफ़ा)। ठगी अक्सर ऐसे शुरू होती है और ऐसे ही भुगतान पर ख़त्म होती है।',
+  },
+  journey_same_payee: {
+    en: '{payee} was also in a message you checked in the last two weeks, and that message showed scam signs.',
+    hinglish: '{payee} pichhle do hafton mein check kiye ek message mein bhi tha, aur us message mein scam ke sign the.',
+    hi: '{payee} पिछले दो हफ़्तों में जाँचे गए एक संदेश में भी था, और उस संदेश में ठगी के संकेत थे।',
+  },
   registration_check: {
     en: 'It quotes SEBI registration {number}. The format is right; look it up on SEBI\'s website to be sure.',
     hinglish: 'Isme SEBI registration {number} likha hai. Format sahi hai; SEBI ki website pe check karo.',

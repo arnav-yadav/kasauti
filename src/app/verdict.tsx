@@ -3,10 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { check, explain, type Severity } from '@/core';
-import { addHistory, toItem } from '@/state/history';
+import { checkWithJourney, explain, type Severity } from '@/core';
+import { addHistory, loadHistory, toItem, type HistoryItem } from '@/state/history';
 import { useLang } from '@/state/lang';
-import { peek } from '@/state/pending';
+import { markSaved, peek } from '@/state/pending';
 import { Button, HoldButton, Screen, Stone, Streak, VerdictBadge, text } from '@/ui/components';
 import { STORY_NAME, storyFor } from '@/ui/stories';
 import { LINKS, SPEECH_LANG, t } from '@/ui/strings';
@@ -26,18 +26,35 @@ export default function VerdictScreen() {
   const input = pending?.input ?? '';
   const source = pending?.source ?? 'text';
 
-  const verdict = useMemo(() => check(input), [input]);
+  // Earlier checks feed the journey. Judge only once History has been read, so the verdict doesn't change under you.
+  const [past, setPast] = useState<HistoryItem[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    loadHistory()
+      .then((h) => live && setPast(h))
+      .catch(() => live && setPast([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const historyId = pending?.historyId;
+  const verdict = useMemo(
+    () => checkWithJourney(input, (past ?? []).filter((p) => p.id !== historyId)),
+    [input, past, historyId],
+  );
   const words = useMemo(() => explain(verdict, lang), [verdict, lang]);
   const [speaking, setSpeaking] = useState(false);
   const [payFailed, setPayFailed] = useState(false);
 
-  // Save once per check (guards against effects running twice in development).
-  const saved = useRef('');
+  // Save once per check, after the journey is known (guards against effects running twice, and reopening).
+  const saved = useRef(false);
   useEffect(() => {
-    if (!input || saved.current === input) return;
-    saved.current = input;
-    addHistory(toItem(verdict, source)).catch(() => {});
-  }, [input, verdict, source]);
+    if (!input || past === null || saved.current || historyId) return;
+    saved.current = true;
+    const item = toItem(verdict, source);
+    markSaved(typeof id === 'string' ? id : undefined, item.id);
+    addHistory(item).catch(() => {});
+  }, [input, past, verdict, source, historyId, id]);
 
   useEffect(() => () => void Speech.stop(), []);
 
@@ -78,6 +95,8 @@ export default function VerdictScreen() {
       </Screen>
     );
   }
+  if (past === null) return <Screen>{null}</Screen>;
+
   const c = verdictColor[verdict.kind];
   const story = verdict.kind === 'likely_scam' ? storyFor(verdict.reasons) : undefined;
   return (

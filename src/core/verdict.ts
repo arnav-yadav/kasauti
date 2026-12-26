@@ -1,3 +1,4 @@
+import { journeyReasons, type PastCheck } from './journey';
 import { extract, type Extraction, type Payee } from './signals/extract';
 import { evaluate, isInvesting, SCAM_THRESHOLD, type Reason, type Severity } from './rules/rules';
 import type { UpiPayment } from './upi/uri';
@@ -22,8 +23,8 @@ export interface Verdict {
 
 const ORDER: Record<Severity, number> = { hard: 0, warn: 1, good: 2, info: 3 };
 
-export function decide(x: Extraction): Verdict {
-  const reasons = evaluate(x).sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || b.weight - a.weight);
+export function decide(x: Extraction, extra: readonly Reason[] = []): Verdict {
+  const reasons = [...evaluate(x), ...extra].sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || b.weight - a.weight);
   const score = reasons.reduce((s, r) => s + r.weight, 0);
   const hard = reasons.some((r) => r.severity === 'hard');
   const allValid = x.payees.length > 0 && x.payees.every((p) => p.handle.kind === 'valid');
@@ -37,4 +38,12 @@ export function decide(x: Extraction): Verdict {
 /** Check pasted text, a UPI ID, or a scanned QR payload. */
 export function check(input: string): Verdict {
   return decide(extract(input));
+}
+
+/** Like `check`, plus what earlier checks (from History) add. */
+export function checkWithJourney(input: string, past: readonly PastCheck[], now = Date.now()): Verdict {
+  const x = extract(input);
+  const first = decide(x);
+  const extra = journeyReasons(first, past, now);
+  return extra.length ? decide(x, extra) : first;
 }

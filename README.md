@@ -51,6 +51,7 @@ Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quar
 - **Share to Kasauti** (Android, in development). Share a message or a screenshot from WhatsApp straight to Kasauti. Screenshots are read on the phone, including Hindi, with Google's ML Kit.
 - **Scan & Pay.** Scan a UPI QR code. Kasauti checks it before your UPI app opens, then hands off to it.
 - **Three verdicts, with reasons.** Every verdict lists the rules that fired, in plain words.
+- **Journey.** Scams run in steps: a tips group, then "guaranteed" returns, then a payment. Kasauti links your recent checks, so a payment to a UPI ID that appeared in an earlier scam message, or one that follows investment pitches, gets flagged even when the payment alone looks ordinary. It uses only what History already keeps.
 - **A pause before paying past a scam verdict.** You hold a button for 3 seconds, then answer one question: *is someone telling you what to tap right now?* If yes, Kasauti stops there and offers 1930, the cyber-fraud helpline.
 - **How this scam works.** Three short cards for the scam it spotted: fake profits, recovery fees, prize fees or a lookalike SEBI ID.
 - **Read aloud** in the chosen language, and a link to SEBI Check for the final word.
@@ -66,6 +67,8 @@ Rules decide, not a model. Extractors turn the text into typed signals; rules tu
 | **Likely scam** | A serious sign on its own (a lookalike `@valid` ID, a fee to withdraw or recover money), or enough warning signs together | Red stamp, "Don't pay yet", hold for 3 s, then the pause |
 | **Can't tell** | Nothing proves it safe or a scam. This is not a "safe" verdict | Amber stamp |
 | **Matches SEBI format** | The payee is a well-formed `@valid` UPI ID and nothing else is wrong | Green stamp, gold streak |
+
+**Across checks**, two more warnings come from the last 14 days of History: paying a UPI ID that was in an earlier scam message (enough on its own for *Likely scam*), and paying a non-`@valid` ID after investment pitches (one pitch adds a warning; two or more tip it to *Likely scam*). A well-formed `@valid` payee is never penalised this way.
 
 **Signals it looks for** include guaranteed or impossible returns ("5% daily", "double in 30 days"), fees before a withdrawal, recovery and prize fees, "VIP tips" groups, institutional-account pitches, public-figure endorsements, APK links, urgency, and investment payees that are not `@valid`. It handles Hinglish, Devanagari, spaced-out letters and emoji noise.
 
@@ -110,7 +113,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 92 tests: rules engine, golden set, both blind probes, screen flows
+npm test                # 105 tests: rules engine, golden set, both blind probes, screen flows
 npm run typecheck
 npm run lint
 ```
@@ -140,7 +143,7 @@ docs/PLAN.md    the build plan and progress notes
 | | Scope | Status |
 |---|---|---|
 | **M1** | Rules engine, Check, Scan & Pay, the pause, story cards, history, three languages, web build | Built; phone testing next |
-| **M2** | Share a message straight from WhatsApp; journey record so risk builds over several steps; reading your own payment notifications (Android, opt-in); bundled SEBI register if SEBI permits | Planned |
+| **M2** | Share a message or screenshot straight from WhatsApp (Android); journey record so risk builds over several steps; reading your own payment notifications (Android, opt-in); bundled SEBI register if SEBI permits | Sharing and journey built, phone testing next; the rest planned |
 | **M3** | A small on-device language model that can only *add* evidence to the rules, never decide alone | Planned |
 
 ## Limits

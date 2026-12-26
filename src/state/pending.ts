@@ -9,6 +9,8 @@ export type CheckSource = 'text' | 'qr' | 'share' | 'screenshot';
 export interface PendingCheck {
   input: string;
   source: CheckSource;
+  /** Set once the check is saved to History, so reopening it neither saves it again nor counts it in its own journey. */
+  historyId?: string;
 }
 
 const store = new Map<string, PendingCheck>();
@@ -24,4 +26,9 @@ export function stash(check: PendingCheck): string {
 
 export function peek(id: string | undefined): PendingCheck | undefined {
   return id ? store.get(id) : undefined;
+}
+
+export function markSaved(id: string | undefined, historyId: string) {
+  const p = id ? store.get(id) : undefined;
+  if (p) p.historyId = historyId;
 }

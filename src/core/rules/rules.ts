@@ -32,7 +32,9 @@ export type ReasonKey =
   | 'app_download'
   | 'bank_account'
   | 'registration_malformed'
-  | 'registration_check';
+  | 'registration_check'
+  | 'journey_pitch'
+  | 'journey_same_payee';
 
 export interface Reason {
   key: ReasonKey;

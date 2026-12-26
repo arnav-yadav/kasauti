@@ -208,6 +208,8 @@ const TRIGGERS: [StoryKind, ReasonKey[]][] = [
       'celebrity_pitch',
       'app_download',
       'apk_link',
+      'journey_pitch',
+      'journey_same_payee',
     ],
   ],
 ];

@@ -25,6 +25,8 @@ Kasauti does not read your SMS, notifications, contacts, location, photo library
 | Whether you have seen the welcome screen | So it only shows once | Until you uninstall |
 | History of recent checks: the verdict, the date and time, whether it came from a message or a QR code, the UPI IDs found, the amount (from a payment link) and the names of the rules that fired | So you can look back at what you checked | 30 days, and at most 20 checks. **Delete all** on the History tab removes it at once. |
 
+**History also links your checks.** If a payment you check goes to a UPI ID that was in an earlier scam message, or follows an investment pitch you checked in the last two weeks, the verdict says so. This uses only the History above (times, rule names and UPI IDs) and nothing new is stored. **Delete all** clears it too.
+
 **The message text itself is never stored**, not in history and not anywhere else. Between screens it is held in memory only, and it is never put in a URL, so on the web version it does not end up in your browser history.
 
 This data stays in the app's own storage on your phone (or in your browser's site storage on the web version). Kasauti never uploads it.

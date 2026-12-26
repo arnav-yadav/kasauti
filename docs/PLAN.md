@@ -211,5 +211,15 @@ docs/           PLAN.md, idea.md (the original pitch)
    - 96 tests pass, including three share-flow tests (text, screenshot, no OCR).
    - Since `expo-dev-client` was added, use `npx expo start --go` to keep using Expo Go on the iPhone.
 
-   Next: install the preview APK on the Realme 7, share a real WhatsApp message and screenshot (English and Hindi), and note OCR quality and speed. Then the rest of M2 (journey record, payment notifications, SEBI register).
+   - **First EAS build (26 Dec):** the preview APK built cleanly, including the Kotlin OCR module. It's 160 MB because a universal APK carries all four CPU types; a store build (AAB) splits them.
+
+   Next: install the preview APK on the Realme 7, share a real WhatsApp message and screenshot (English and Hindi), and note OCR quality and speed.
+
+   **M2, step 2: journey record (26 Dec).** Built in `src/core/journey.ts`, using only what History already keeps (time, reason keys, UPI IDs). Nothing new is stored, and Delete all clears it.
+   - `journey_same_payee` (warn 3): the payee was in a message checked in the last 14 days that showed scam signs. Enough for Likely scam on its own.
+   - `journey_pitch` (warn 2, or 3 after two or more pitches): paying a non-`@valid` ID after an investment pitch. One pitch shows a warning without flipping the verdict, so paying a friend isn't flagged.
+   - Never applied to a well-formed `@valid` payee, or when the current message is itself the pitch.
+   - The Verdict screen reads History before judging, and each check remembers its History entry, so reopening it neither saves it twice nor counts it in its own journey.
+   - Done-criterion met in tests: a 3-step scripted sequence (tips group, then guaranteed returns, then a payment to an ordinary ID) goes from Can't tell to Likely scam.
+   - Still to do in M2: reading payment notifications (opt-in, Android), and the SEBI register (waiting on SEBI's permission).
 8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
