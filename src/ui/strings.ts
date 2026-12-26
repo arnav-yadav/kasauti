@@ -131,6 +131,15 @@ const S = {
   listen: { en: 'Read aloud', hinglish: 'Sun lo', hi: 'सुनें' },
   stop: { en: 'Stop', hinglish: 'Ruko', hi: 'रोकें' },
   sebi_check: { en: 'SEBI Check ↗', hinglish: 'SEBI Check ↗', hi: 'SEBI Check ↗' },
+  reg_label: { en: 'SEBI number in this message', hinglish: 'Is message mein SEBI number', hi: 'इस संदेश में SEBI नंबर' },
+  reg_hint: {
+    en: "Copy it, open SEBI's list and search for it. Use only the contact details SEBI shows.",
+    hinglish: 'Copy karo, SEBI ki list kholo aur search karo. Sirf SEBI pe di gayi contact details use karo.',
+    hi: 'इसे कॉपी करें, SEBI की सूची खोलें और खोजें। सिर्फ SEBI पर दिए गए संपर्क का इस्तेमाल करें।',
+  },
+  copy_number: { en: 'Copy number', hinglish: 'Number copy karo', hi: 'नंबर कॉपी करें' },
+  copied: { en: 'Copied', hinglish: 'Copy ho gaya', hi: 'कॉपी हो गया' },
+  sebi_list: { en: "SEBI's list ↗", hinglish: 'SEBI ki list ↗', hi: 'SEBI की सूची ↗' },
   pay_open: { en: 'Open UPI app', hinglish: 'UPI app kholo', hi: 'UPI ऐप खोलें' },
   pay_hold: {
     en: 'Hold for 3 s to pay anyway',
@@ -194,6 +203,13 @@ export const SPEECH_LANG: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN
 
 export const LINKS = {
   sebiCheck: 'https://siportal.sebi.gov.in/intermediary/sebi-check',
+  /** SEBI's list of registered intermediaries for each registration prefix (searchable on the page). */
+  sebiList: {
+    INA: 'https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=13',
+    INH: 'https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=14',
+    INP: 'https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=33',
+    INZ: 'https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognisedFpi=yes&intmId=30',
+  },
   cybercrime: 'https://cybercrime.gov.in',
   chakshu: 'https://sancharsaathi.gov.in/sfc/',
   scores: 'https://scores.sebi.gov.in',

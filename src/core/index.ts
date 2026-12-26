@@ -6,3 +6,10 @@ export { parseUpiUri, type UpiPayment } from './upi/uri';
 export { parseUpiId, classifyHandle, VALID_SUFFIXES } from './upi/handle';
 export { REASON_COPY, VERDICT_COPY, LANGS, fill, type Lang } from './copy/reasons';
 export { explain } from './explain';
+export {
+  loadRegister,
+  registerReasons,
+  REGISTER_STALE_DAYS,
+  type RegisterFile,
+  type SebiRegister,
+} from './register/register';

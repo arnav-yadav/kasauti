@@ -208,7 +208,8 @@ function findMoneyMultiple(raw: string): string | null {
 const URL_RE = /(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?/gi;
 const IFSC_RE = /(?<![a-z0-9])[a-z]{4}0[a-z0-9]{6}(?![a-z0-9])/gi;
 /** SEBI registration numbers: INA (adviser), INH (research analyst), INZ (broker), INP (portfolio manager) + 9 digits. */
-const REG_CLAIM_RE = /(?<![a-z0-9])in[ahzp][\s-]?\d{4,12}(?![a-z0-9])/gi;
+// Allows spaces or dashes between digits and the letter O for zero, as OCR and retyping produce ("INA 000 0123 45").
+const REG_CLAIM_RE = /(?<![a-z0-9])in[ahzp][\s:-]{0,2}\d(?:[\s-]?[\do]){3,11}(?![a-z0-9])/gi;
 const REG_OK_RE = /^in[ahzp]\d{9}$/;
 
 function hostOf(url: string): string {
@@ -311,7 +312,7 @@ export function extract(input: string): Extraction {
   }
 
   for (const m of normalized.matchAll(REG_CLAIM_RE)) {
-    const value = m[0].replace(/[\s-]/g, '');
+    const value = m[0].slice(0, 3) + m[0].slice(3).replace(/[\s:-]/g, '').replace(/o/gi, '0');
     signals.push({ kind: 'registration_number', value: value.toUpperCase(), wellFormed: REG_OK_RE.test(value) });
   }
 

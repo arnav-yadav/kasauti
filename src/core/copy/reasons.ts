@@ -166,6 +166,31 @@ export const REASON_COPY: Table<ReasonKey> = {
     hinglish: 'Isme SEBI registration {number} likha hai. Format sahi hai; SEBI ki website pe check karo.',
     hi: 'इसमें SEBI रजिस्ट्रेशन {number} लिखा है। फॉर्मेट सही है; SEBI की वेबसाइट पर जाँचें।',
   },
+  register_found: {
+    en: '{number} is in SEBI\'s register (as of {asOf}) for {name}. Scammers copy real numbers, so contact {name} only through the details on SEBI\'s website, never through this message.',
+    hinglish: '{number} SEBI ke register mein ({asOf} tak) {name} ke naam pe hai. Scammer asli number copy karte hain, isliye {name} se sirf SEBI ki website pe di gayi details se contact karo, is message se nahi.',
+    hi: '{number} SEBI के रजिस्टर में ({asOf} तक) {name} के नाम पर है। ठग असली नंबर कॉपी करते हैं, इसलिए {name} से सिर्फ SEBI की वेबसाइट पर दी गई जानकारी से संपर्क करें, इस संदेश से नहीं।',
+  },
+  register_inactive: {
+    en: 'SEBI\'s register (as of {asOf}) shows {number} ({name}) as no longer active: cancelled, surrendered, suspended or expired. Don\'t deal with anyone using it.',
+    hinglish: 'SEBI ke register ({asOf} tak) mein {number} ({name}) ab active nahi hai: cancel, surrender, suspend ya expire ho chuka hai. Is number wale kisi se bhi deal mat karo.',
+    hi: 'SEBI के रजिस्टर ({asOf} तक) में {number} ({name}) अब सक्रिय नहीं है: रद्द, वापस, निलंबित या समाप्त हो चुका है। इस नंबर वाले किसी से लेन-देन न करें।',
+  },
+  register_name_mismatch: {
+    en: 'In SEBI\'s register (as of {asOf}), {number} belongs to {name}, not "{claimed}". Scammers borrow real advisers\' numbers.',
+    hinglish: 'SEBI ke register ({asOf} tak) mein {number} {name} ka hai, "{claimed}" ka nahi. Scammer asli advisers ke number use karte hain.',
+    hi: 'SEBI के रजिस्टर ({asOf} तक) में {number} {name} का है, "{claimed}" का नहीं। ठग असली सलाहकारों के नंबर इस्तेमाल करते हैं।',
+  },
+  register_not_found: {
+    en: '{number} is not in SEBI\'s register as of {asOf}. It may be newly registered, so check it on SEBI\'s website before you pay.',
+    hinglish: '{number} {asOf} tak SEBI ke register mein nahi hai. Ho sakta hai naya ho, isliye pay karne se pehle SEBI ki website pe check karo.',
+    hi: '{number} {asOf} तक SEBI के रजिस्टर में नहीं है। हो सकता है नया हो, इसलिए भुगतान से पहले SEBI की वेबसाइट पर जाँचें।',
+  },
+  register_not_found_old: {
+    en: '{number} is not in Kasauti\'s copy of SEBI\'s register, but that copy is from {asOf} and may be out of date. Check it on SEBI\'s website.',
+    hinglish: '{number} Kasauti ke paas SEBI register ki copy mein nahi hai, par woh copy {asOf} ki hai aur purani ho sakti hai. SEBI ki website pe check karo.',
+    hi: '{number} कसौटी के पास SEBI रजिस्टर की कॉपी में नहीं है, पर वह कॉपी {asOf} की है और पुरानी हो सकती है। SEBI की वेबसाइट पर जाँचें।',
+  },
 };
 
 export function fill(template: string, slots: Record<string, string>): string {

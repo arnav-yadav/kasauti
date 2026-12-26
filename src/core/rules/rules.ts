@@ -33,6 +33,11 @@ export type ReasonKey =
   | 'bank_account'
   | 'registration_malformed'
   | 'registration_check'
+  | 'register_found'
+  | 'register_inactive'
+  | 'register_name_mismatch'
+  | 'register_not_found'
+  | 'register_not_found_old'
   | 'journey_pitch'
   | 'journey_same_payee';
 

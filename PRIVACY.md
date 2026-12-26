@@ -10,6 +10,7 @@ Kasauti checks messages and payment details that are often private, so it is bui
 |---|---|---|
 | Text you paste or type on Check | When you tap Check | Checked on the phone by the rules engine. Not saved. |
 | Your clipboard | Only when you tap **Paste** | Copied into the text box. Nothing is read in the background. |
+| A SEBI registration number in a result | Only when you tap **Copy number** | Written to your clipboard so you can search SEBI's list. Kasauti doesn't read it back. |
 | The camera | Only on Scan & Pay, after you allow it, and only while that tab is open | QR codes are decoded on the phone. No photos or video are kept. |
 | A scanned UPI QR code | When the camera sees one | Checked on the phone. If you choose to pay, the payment link is passed to your UPI app. |
 | A message you share to Kasauti (Android) | When you pick Kasauti in another app's share menu | Checked on the phone like a pasted message. Not saved. Shared links are **not** opened or fetched. |

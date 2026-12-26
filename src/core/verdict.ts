@@ -1,4 +1,5 @@
 import { journeyReasons, type PastCheck } from './journey';
+import { registerReasons, type SebiRegister } from './register/register';
 import { extract, type Extraction, type Payee } from './signals/extract';
 import { evaluate, isInvesting, SCAM_THRESHOLD, type Reason, type Severity } from './rules/rules';
 import type { UpiPayment } from './upi/uri';
@@ -24,7 +25,10 @@ export interface Verdict {
 const ORDER: Record<Severity, number> = { hard: 0, warn: 1, good: 2, info: 3 };
 
 export function decide(x: Extraction, extra: readonly Reason[] = []): Verdict {
-  const reasons = [...evaluate(x), ...extra].sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || b.weight - a.weight);
+  // A register result replaces the plain "look it up" note for the same number.
+  const looked = new Set(extra.filter((r) => r.key.startsWith('register_')).map((r) => r.slots.number));
+  const base = evaluate(x).filter((r) => !(r.key === 'registration_check' && looked.has(r.slots.number)));
+  const reasons = [...base, ...extra].sort((a, b) => ORDER[a.severity] - ORDER[b.severity] || b.weight - a.weight);
   const score = reasons.reduce((s, r) => s + r.weight, 0);
   const hard = reasons.some((r) => r.severity === 'hard');
   const allValid = x.payees.length > 0 && x.payees.every((p) => p.handle.kind === 'valid');
@@ -40,10 +44,19 @@ export function check(input: string): Verdict {
   return decide(extract(input));
 }
 
-/** Like `check`, plus what earlier checks (from History) add. */
-export function checkWithJourney(input: string, past: readonly PastCheck[], now = Date.now()): Verdict {
+/**
+ * Like `check`, plus what earlier checks (from History) add and, when a SEBI register snapshot is
+ * bundled, what it says about quoted registration numbers.
+ */
+export function checkWithJourney(
+  input: string,
+  past: readonly PastCheck[],
+  now = Date.now(),
+  register?: SebiRegister,
+): Verdict {
   const x = extract(input);
-  const first = decide(x);
+  const reg = registerReasons(x, register, now);
+  const first = decide(x, reg);
   const extra = journeyReasons(first, past, now);
-  return extra.length ? decide(x, extra) : first;
+  return extra.length ? decide(x, [...reg, ...extra]) : first;
 }

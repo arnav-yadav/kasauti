@@ -124,7 +124,7 @@ docs/           PLAN.md, idea.md (the original pitch)
 
 ## Open items
 
-- Email SEBI for permission to bundle the intermediary lists (before M2).
+- Email SEBI for permission to bundle the intermediary lists (request drafted 26 Dec; the owner sends it through SEBI's feedback form).
 - A native Hindi speaker should review the copy, including the pause screen and the story cards (`src/ui/stories.ts`).
 - After phone testing, decide whether dark-only reads well for older users, or whether to add a light mode.
 - Check whether `Linking.openURL("upi://…")` shows the app chooser on the Realme 7.
@@ -252,4 +252,24 @@ docs/           PLAN.md, idea.md (the original pitch)
    - `PRIVACY.md` describes the test log. 106 tests pass, including a log-screen test.
    - **Waiting on the owner:** install the logging APK on the Realme 7; grant access; set the battery options; Start logging; a week of real payments; then export the log for the go/no-go check.
    - **First thing to report:** whether "Listener connected" shows a time after access is granted. "Never" means Android didn't start the listener.
+   **M2, step 4: SEBI register (planned 26 Dec with a research agent and a second-opinion agent).** SEBI's website policy allows reproduction only "after taking proper permission by sending a mail to us", so bundling the lists needs permission. The main risk is false reassurance: scam messages usually quote a *real* adviser's number, so "found" is what a scammer can always produce. The value is in the negative results. Decisions:
+   - **Now, with no data:** when a message quotes a SEBI number, the verdict shows it with **Copy number** and a link to SEBI's own list for that prefix (INA → intmId 13, INH → 14, INP → 33, INZ → 30).
+   - **Permission:** the owner sends the drafted request through SEBI's feedback form, asking for the reply by email. One follow-up after 4–6 weeks. Silence is not permission: then shelve it. Never fetch SEBI pages from users' phones instead.
+   - **Before the reply, build only the engine:** number finding (spaces, dashes, O for 0), lookups, reasons and tests, against a made-up register whose numbers are all 9s. No new screens.
+   - **Lists:** Investment Advisers, Research Analysts, stockbrokers (by INZ) and the cancelled/suspended list. PMS and DPs only if the same scraper handles them for free. No mutual funds.
+   - **Fields:** name, registration number, status, and the list's "as on" date. No phone, email, address or contact person.
+   - **How results count:** found is a note with weight 0 that never makes a verdict green, and always says to contact them only through SEBI's details. Inactive (cancelled, surrendered, suspended, expired) and a name mismatch are warnings of weight 3, on exact number matches only. Not found is weight 1 (never Likely scam on its own), and only a note once the snapshot is over 90 days old.
+   - **No name search:** looking up "Ravi Kumar" finds the real adviser, and the impostor borrows the trust.
+   - **Mistakes and terms:** a "Report a mistake" link (GitHub issue); fixes in the next release. The data carries SEBI's terms and credit in `data/SOURCES.md`, separate from MIT. No data in git before permission.
+   - **Scraper:** the owner runs it by hand before each release, one page every 2 seconds, never from CI.
+
+   **Progress (26 Dec):**
+   - **Copy number** on the Verdict screen, with SEBI's list link per prefix, in three languages.
+   - **Engine:** `src/core/register/register.ts` (`loadRegister`, `registerReasons`), five new reason keys with copy in three languages, and `checkWithJourney(input, past, now, register?)`. The app passes no register yet, so verdicts are unchanged.
+   - Number finding now reads "INA 000 0123 45", dashes and the letter O for zero, without catching "in a 5000".
+   - Name mismatch looks for capitalised Latin names within 80 characters of the number, and only when the registered name appears nowhere in the message.
+   - Test register: `src/core/__fixtures__/register.ts` (all-9s numbers, invented names). 119 tests pass.
+   - **Not built yet, on purpose:** the scraper's page-reading part. Writing it without looking at SEBI's real pages would be guesswork, so it waits until permission, when the pages can be studied. `data/sebi-register*.json` is in `.gitignore` as a guard.
+   - **Waiting on the owner:** send the permission request to SEBI.
+
 8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.

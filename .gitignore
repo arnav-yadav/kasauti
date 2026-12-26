@@ -44,3 +44,6 @@ example
 
 # Jest transform cache (cached in CI)
 .jest-cache/
+
+# SEBI register snapshots stay out of git until SEBI gives permission (docs/PLAN.md, M2 step 4)
+data/sebi-register*.json

@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import * as Speech from 'expo-speech';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,6 +12,49 @@ import { Button, HoldButton, Screen, Stone, Streak, VerdictBadge, text } from '@
 import { STORY_NAME, storyFor } from '@/ui/stories';
 import { LINKS, SPEECH_LANG, t } from '@/ui/strings';
 import { color, font, radius, space, verdictColor } from '@/ui/theme';
+
+type RegPrefix = keyof typeof LINKS.sebiList;
+
+/** Well-formed SEBI numbers the verdict mentions, once each. */
+function quotedNumbers(reasons: readonly { key: string; slots: Record<string, string> }[]): string[] {
+  const out = reasons
+    .filter((r) => r.key === 'registration_check' || r.key.startsWith('register_'))
+    .map((r) => r.slots.number)
+    .filter((n): n is string => !!n);
+  return [...new Set(out)];
+}
+
+function RegNumber({ number }: { number: string }) {
+  const { lang } = useLang();
+  const [copied, setCopied] = useState(false);
+  const list = LINKS.sebiList[number.slice(0, 3) as RegPrefix];
+  return (
+    <View style={{ gap: space.sm }}>
+      <Text style={[text.money, { fontSize: 20 }]} selectable>
+        {number}
+      </Text>
+      <View style={styles.row}>
+        <Button
+          label={copied ? t('copied', lang) : t('copy_number', lang)}
+          variant="secondary"
+          onPress={() => {
+            Clipboard.setStringAsync(number).then(
+              () => setCopied(true),
+              () => {},
+            );
+          }}
+          style={{ flex: 1 }}
+        />
+        <Button
+          label={t('sebi_list', lang)}
+          variant="secondary"
+          onPress={() => Linking.openURL(list).catch(() => {})}
+          style={{ flex: 1 }}
+        />
+      </View>
+    </View>
+  );
+}
 
 const MARK: Record<Severity, { glyph: string; fg: string }> = {
   hard: { glyph: '✕', fg: verdictColor.likely_scam.fg },
@@ -134,6 +178,16 @@ export default function VerdictScreen() {
             </View>
           ))}
         </View>
+
+        {quotedNumbers(verdict.reasons).length > 0 && (
+          <View style={styles.card} testID="reg-numbers">
+            <Text style={text.label}>{t('reg_label', lang)}</Text>
+            {quotedNumbers(verdict.reasons).map((n) => (
+              <RegNumber key={n} number={n} />
+            ))}
+            <Text style={text.muted}>{t('reg_hint', lang)}</Text>
+          </View>
+        )}
 
         {story && (
           <Pressable

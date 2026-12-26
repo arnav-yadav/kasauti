@@ -54,6 +54,7 @@ Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quar
 - **Journey.** Scams run in steps: a tips group, then "guaranteed" returns, then a payment. Kasauti links your recent checks, so a payment to a UPI ID that appeared in an earlier scam message, or one that follows investment pitches, gets flagged even when the payment alone looks ordinary. It uses only what History already keeps.
 - **A pause before paying past a scam verdict.** You hold a button for 3 seconds, then answer one question: *is someone telling you what to tap right now?* If yes, Kasauti stops there and offers 1930, the cyber-fraud helpline.
 - **How this scam works.** Three short cards for the scam it spotted: fake profits, recovery fees, prize fees or a lookalike SEBI ID.
+- **SEBI numbers.** When a message quotes a registration number (INA…, INH…, INZ…, INP…), even typed as "INA 000 0123 45", the result shows it with **Copy number** and a link to SEBI's own list to search it. Scammers often quote a real adviser's number, so use only the contact details SEBI shows.
 - **Read aloud** in the chosen language, and a link to SEBI Check for the final word.
 - **Already paid?** Steps for 1930, cybercrime.gov.in, Chakshu, SEBI SCORES and RBI Sachet.
 - **History** of the last 30 days, kept on the phone.
@@ -113,7 +114,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 105 tests: rules engine, golden set, both blind probes, screen flows
+npm test                # 119 tests: rules engine, golden set, both blind probes, screen flows
 npm run typecheck
 npm run lint
 ```
