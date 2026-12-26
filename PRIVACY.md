@@ -52,6 +52,8 @@ The web build is a static site, published at https://arnav-yadav.github.io/kasau
 
 When you run Kasauti from source in development (for example with `npx expo start` and Expo Go), your phone connects to your own development server on your computer. That is part of the Expo developer tooling, not something the app does once built.
 
+**Notification log (test builds only).** Builds made with the `logging` EAS profile add a test screen for planning payment alerts. It does nothing until you grant Kasauti notification access in Android settings **and** tap Start logging. While logging is on, Kasauti saves the full text of notifications from Google Pay, PhonePe, Paytm, BHIM, CRED and Amazon Pay, and of SMS notifications from bank-style senders (such as `AD-HDFCBK`), in the app's private storage on the phone. Other SMS are counted but not read or saved. For other apps, only the app's package name and a count are kept. Nothing is uploaded; the log leaves the phone only if you tap Export and pick where to send it. Clear log deletes it. Regular builds don't include this screen.
+
 ## Children
 
 Kasauti is not aimed at children and collects no personal accounts or profiles from anyone.

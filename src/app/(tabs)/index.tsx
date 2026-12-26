@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { notifLogEnabled } from '../../../modules/kasauti-notify';
 import { useLang } from '@/state/lang';
 import { stash } from '@/state/pending';
 import { Button, LangSwitch, Screen, Stone, text } from '@/ui/components';
@@ -60,6 +61,9 @@ export default function CheckScreen() {
           </Stone>
           <Button testID="check-button" label={t('check', lang)} onPress={go} disabled={!input.trim()} />
           <Button label={t('got_scammed', lang)} variant="link" onPress={() => router.push('/help')} />
+          {notifLogEnabled && (
+            <Button label="Payment notification log (test build)" variant="link" onPress={() => router.push('/notif-log')} />
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </Screen>

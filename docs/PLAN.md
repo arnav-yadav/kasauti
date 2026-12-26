@@ -222,4 +222,23 @@ docs/           PLAN.md, idea.md (the original pitch)
    - The Verdict screen reads History before judging, and each check remembers its History entry, so reopening it neither saves it twice nor counts it in its own journey.
    - Done-criterion met in tests: a 3-step scripted sequence (tips group, then guaranteed returns, then a payment to an ordinary ID) goes from Can't tell to Likely scam.
    - Still to do in M2: reading payment notifications (opt-in, Android), and the SEBI register (waiting on SEBI's permission).
+
+   **M2, step 3: payment alerts (planned 26 Dec, two rounds with a second-opinion agent).** Kasauti reads payment notifications on Android, only after the owner opts in, and warns when a payment goes to a UPI ID from a recent pitch. Decisions:
+   - **Payments only.** UPI apps (Google Pay, PhonePe, Paytm, BHIM, CRED, Amazon Pay) and bank SMS in the Messages app. Never WhatsApp or Telegram; messages still come in only by sharing.
+   - **Allow-list**, visible in Settings with a switch per app. Every other app's notifications are dropped unread. For the Messages app, Kotlin keeps only bank-style senders (`AD-HDFCBK`, `JM-SBIUPI-S`) and drops the rest before reading the text.
+   - **Alerts only on risk:** (1) a payment to a UPI ID that was in a recent pitch; (2) a merchant payment request from an ID already flagged in History. No alerts for unknown IDs (almost every ID is unknown) and no "fee before withdrawal" (that's pitch wording, not payment wording).
+   - **Wording:** payments have already gone, so the alert leads with "Don't send more", then call your bank and 1930. A payment request comes before the money moves, so it says "Don't approve this".
+   - **Exact UPI IDs only.** No matching on payee names.
+   - **Keeps nothing** from notifications that don't alert. An alert saves what History keeps (UPI ID, reason codes, time) plus a rough amount, marked "From a payment alert".
+   - **Watch-list:** History holds only 20 items, so a separate small list keeps UPI IDs from pitch or flagged checks, each with an expiry (14 days). No message text. Delete all clears it.
+   - **Where checking runs:** when History changes, JS writes the watch-list for Kotlin. Kotlin filters by app and sender, pulls out the UPI ID and amount, looks the ID up and posts the alert. Tapping the alert opens the app, which runs the full rules. No Headless JS; the rules stay in one place.
+   - **Opt-in:** off by default; a Settings switch shows an explanation screen first (what it reads, what it ignores, nothing leaves the phone, how to turn off), then Android's access page. Never on first launch. Then a Realme battery checklist.
+   - **Details:** ignore Kasauti's own notifications; one alert when the UPI app and bank SMS report the same payment; a health line ("Last payment notification seen: 2 days ago"); iPhone shows "Payment alerts are Android only".
+   - **Play Store:** sideloaded APK for now. The explanation screen follows Play's prominent-disclosure rules anyway; paperwork waits.
+
+   **Order of work, with a go/no-go gate:**
+   1. **Logging-only build** (owner's phone only): the listener, allow-list and sender filter, saving the raw allow-listed notifications in app-private storage, with a log screen to read, export and clear them. Only in builds made with the `logging` EAS profile; never in a shared build.
+   2. **A week of real payments** on the Realme 7.
+   3. **Go/no-go:** (a) do real payment notifications contain the UPI ID, not only a name? (b) did the listener survive 7 days on ColorOS without reopening the app? If (a) fails, shelve the feature and move on to the SEBI register or the share flow.
+   4. **Only if both pass:** watch-list, matching, alerts, explanation screen, battery checklist, privacy notes, tests.
 8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.

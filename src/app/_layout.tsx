@@ -44,6 +44,7 @@ function RootStack() {
       <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="pause" options={{ title: '' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', title: t('story_cta', lang) }} />
+      <Stack.Screen name="notif-log" options={{ title: 'Notification log' }} />
       <Stack.Screen name="help" options={{ presentation: 'modal', title: t('got_scammed', lang) }} />
     </Stack>
   );
