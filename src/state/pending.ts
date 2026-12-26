@@ -3,9 +3,12 @@
  * the route, so message text never lands in a URL (browser history on web) and is not
  * re-decoded by the router (which breaks "5% daily" and %20 inside UPI links).
  */
+/** Where a check came from: typed or pasted, a scanned QR, a shared message, or a shared screenshot. */
+export type CheckSource = 'text' | 'qr' | 'share' | 'screenshot';
+
 export interface PendingCheck {
   input: string;
-  source: 'text' | 'qr';
+  source: CheckSource;
 }
 
 const store = new Map<string, PendingCheck>();

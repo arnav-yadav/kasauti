@@ -40,6 +40,7 @@ function RootStack() {
       }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="verdict" options={{ title: t('result', lang) }} />
+      <Stack.Screen name="expo-sharing" options={{ title: 'Kasauti', headerBackVisible: false }} />
       <Stack.Screen name="welcome" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="pause" options={{ title: '' }} />
       <Stack.Screen name="story" options={{ presentation: 'modal', title: t('story_cta', lang) }} />

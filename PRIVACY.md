@@ -1,6 +1,6 @@
 # Privacy
 
-Kasauti checks messages and payment details that are often private, so it is built to keep them on your phone. This page says exactly what the app reads, what it keeps and what it sends. It describes the app as it is in this repository today (milestone 1).
+Kasauti checks messages and payment details that are often private, so it is built to keep them on your phone. This page says exactly what the app reads, what it keeps and what it sends. It describes the app as it is in this repository today (milestone 1, plus sharing into Kasauti on Android from milestone 2).
 
 **In short:** there is no Kasauti server, no account, no analytics and no tracking. Messages are checked on your phone and are never saved.
 
@@ -12,8 +12,10 @@ Kasauti checks messages and payment details that are often private, so it is bui
 | Your clipboard | Only when you tap **Paste** | Copied into the text box. Nothing is read in the background. |
 | The camera | Only on Scan & Pay, after you allow it, and only while that tab is open | QR codes are decoded on the phone. No photos or video are kept. |
 | A scanned UPI QR code | When the camera sees one | Checked on the phone. If you choose to pay, the payment link is passed to your UPI app. |
+| A message you share to Kasauti (Android) | When you pick Kasauti in another app's share menu | Checked on the phone like a pasted message. Not saved. Shared links are **not** opened or fetched. |
+| A screenshot you share to Kasauti (Android) | When you share an image to Kasauti | Its text is read on the phone by Google's ML Kit text recognizer, using a model bundled in the app. The text is then checked like a message. The image is not copied, uploaded or kept, and the share is cleared once it has been read. |
 
-Kasauti does not read your SMS, notifications, contacts, location or other apps. Reading your own payment notifications is a planned, opt-in feature for Android (milestone 2); this page will be updated before it ships.
+Kasauti does not read your SMS, notifications, contacts, location, photo library or other apps. It only sees what you choose to share to it. Reading your own payment notifications is a planned, opt-in feature for Android (milestone 2); this page will be updated before it ships.
 
 ## What Kasauti keeps on your phone
 
@@ -36,7 +38,9 @@ Only what you choose to open:
 - **Paying** hands the UPI payment link to the UPI app you pick. Kasauti does not see or handle the payment after that.
 - **Read aloud** uses your phone's built-in text-to-speech. Kasauti passes the verdict text to it; depending on the speech engine your phone uses, the engine may process that text itself.
 
-The app makes no network requests of its own. Its fonts are bundled with the app.
+Kasauti's own code makes no network requests. Its fonts are bundled with the app.
+
+**Google ML Kit (Android, screenshot reading).** The text recognizer runs entirely on the phone, and the image and its text are not sent anywhere. Google's ML Kit terms say the library itself may contact Google to send usage and performance metrics (such as device and app details and how long recognition took) and to check for updates. See [ML Kit's data disclosure](https://developers.google.com/ml-kit/android-data-disclosure).
 
 ## The web version
 

@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'dev.kasauti'
+version = '0.1.0'
+
+android {
+  namespace "dev.kasauti.ocr"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  // Bundled on-device model: works offline, reads Devanagari and Latin text.
+  implementation 'com.google.mlkit:text-recognition-devanagari:16.0.1'
+}

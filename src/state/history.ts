@@ -6,10 +6,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { ReasonKey, Verdict, VerdictKind } from '@/core';
 
+import type { CheckSource } from './pending';
+
 export interface HistoryItem {
   id: string;
   at: number;
-  source: 'text' | 'qr';
+  source: CheckSource;
   kind: VerdictKind;
   payees: string[];
   amount?: number;

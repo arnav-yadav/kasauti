@@ -48,6 +48,7 @@ Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quar
 ## What it does
 
 - **Check.** Paste a WhatsApp or Telegram message, a UPI ID or a `upi://` payment link.
+- **Share to Kasauti** (Android, in development). Share a message or a screenshot from WhatsApp straight to Kasauti. Screenshots are read on the phone, including Hindi, with Google's ML Kit.
 - **Scan & Pay.** Scan a UPI QR code. Kasauti checks it before your UPI app opens, then hands off to it.
 - **Three verdicts, with reasons.** Every verdict lists the rules that fired, in plain words.
 - **A pause before paying past a scam verdict.** You hold a button for 3 seconds, then answer one question: *is someone telling you what to tap right now?* If yes, Kasauti stops there and offers 1930, the cyber-fraud helpline.
@@ -75,7 +76,7 @@ Rules decide, not a model. Extractors turn the text into typed signals; rules tu
 
 ## Privacy
 
-- **Everything runs on the phone.** There is no backend, no account, no analytics and no network call from the app itself. The only links that open are the ones you tap (SEBI Check, cybercrime.gov.in and others).
+- **Everything runs on the phone.** There is no backend, no account, no analytics and no network call from Kasauti's own code. The only links that open are the ones you tap (SEBI Check, cybercrime.gov.in and others). Shared links are never fetched. On Android, Google's ML Kit (used to read screenshots) may send Google usage metrics, but never the image or its text.
 - **Messages are never stored.** History keeps the verdict, the UPI IDs and the amount, for 30 days and at most 20 checks. *Delete all* clears it.
 - **Messages never go in a URL.** The checked text is handed between screens in memory, so it never lands in browser history on the web build.
 - **The camera stays on the phone.** QR codes are decoded on the device.

@@ -4,10 +4,18 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { VERDICT_COPY, type Lang } from '@/core';
 import { loadHistory, wipeHistory, type HistoryItem } from '@/state/history';
+import type { CheckSource } from '@/state/pending';
 import { useLang } from '@/state/lang';
 import { Button, Screen, VerdictBadge, text, useTwoTap } from '@/ui/components';
-import { t } from '@/ui/strings';
+import { t, type StringKey } from '@/ui/strings';
 import { color, font, radius, space } from '@/ui/theme';
+
+const SOURCE_LABEL: Record<CheckSource, StringKey> = {
+  text: 'from_text',
+  qr: 'from_qr',
+  share: 'from_share',
+  screenshot: 'from_screenshot',
+};
 
 const LOCALE: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN' };
 
@@ -46,14 +54,14 @@ export default function HistoryScreen() {
             <VerdictBadge kind={item.kind} title={VERDICT_COPY[`${item.kind}_title`][lang]} size="small" />
             <View style={styles.rowMain}>
               <Text style={[text.mono, { flex: 1, color: color.text }]} numberOfLines={2}>
-                {item.payees.length ? item.payees.join(', ') : t(item.source === 'qr' ? 'from_qr' : 'from_text', lang)}
+                {item.payees.length ? item.payees.join(', ') : t(SOURCE_LABEL[item.source] ?? 'from_text', lang)}
               </Text>
               {item.amount !== undefined && (
                 <Text style={[text.mono, styles.amount]}>₹{item.amount.toLocaleString('en-IN')}</Text>
               )}
             </View>
             <Text style={text.muted}>
-              {t(item.source === 'qr' ? 'from_qr' : 'from_text', lang)} ·{' '}
+              {t(SOURCE_LABEL[item.source] ?? 'from_text', lang)} ·{' '}
               {new Date(item.at).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' })}
             </Text>
           </View>
