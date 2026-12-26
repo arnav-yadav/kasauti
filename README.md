@@ -12,6 +12,10 @@
 </p>
 
 <p align="center">
+  <b><a href="https://arnav-yadav.github.io/kasauti/">Try it in your browser →</a></b>
+</p>
+
+<p align="center">
   <a href="#what-it-does">What it does</a> ·
   <a href="#how-it-decides">How it decides</a> ·
   <a href="#privacy">Privacy</a> ·
@@ -101,6 +105,8 @@ npm install
 npx expo start          # then scan the QR code with Expo Go (Android or iPhone)
 npx expo start --web    # or open the checker in a browser
 ```
+
+The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
 npm test                # 92 tests: rules engine, golden set, both blind probes, screen flows

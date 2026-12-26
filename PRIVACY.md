@@ -39,7 +39,7 @@ The app makes no network requests of its own. Its fonts are bundled with the app
 
 ## The web version
 
-The web build is a static site. Whoever hosts it can see ordinary web-server logs (such as your IP address and the pages loaded), as with any website. The app adds no analytics or cookies, and checks still run in your browser.
+The web build is a static site, published at https://arnav-yadav.github.io/kasauti/ on GitHub Pages. GitHub, as the host, can see ordinary web-server logs (such as your IP address and the pages loaded), as with any website; see [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). The app adds no analytics or cookies, and checks still run in your browser.
 
 ## Developer tools
 
