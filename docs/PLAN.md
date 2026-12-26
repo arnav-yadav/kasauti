@@ -31,6 +31,8 @@ Kasauti never says "verified". No public list of `@valid` IDs exists, and SEBI C
 
 ## Architecture
 
+> **As built:** everything lives under `src/`. The screens are in `src/app/`, the engine in `src/core/`, and state in `src/state/`. `src/ui/` holds the theme, components, strings and story cards, in place of separate `components/`, `features/` and `theme/` folders. The README's project layout is current. The sketch below is the original plan.
+
 ```
 app/            Expo Router screens (tabs: Check, Scan & Pay, History; Verdict screen)
 components/     shared UI
@@ -97,23 +99,34 @@ docs/           PLAN.md, idea.md (the original pitch)
 
 - MIT licence for the code. Fonts and data keep their own licences.
 - **Commits:** straight to `main`, under the owner's name only, with no co-author lines. Push only when the owner says so.
-- **README rewrite:** status "in development". The original pitch moves to `docs/idea.md`. The hero taglines drop the NPU claim until M3.
-- **Web checker:** goes to GitHub Pages once the golden set passes.
+- **README:** rewritten for the app as built (25 Dec). The banner no longer claims on-device AI; that returns with M3. The original hackathon pitch is in the git history (commit 1ff7790) rather than `docs/idea.md`.
+- **Web checker:** live at https://arnav-yadav.github.io/kasauti/. CI publishes it after every push to `main` that passes the checks.
 
-## Design (to be decided later)
+## Design (decided 25 Dec 2026)
 
-- **Direction:** decided in a separate pass, light-first, using real app references and the owner's inspiration list. See the owner's taste from DabbaDesk:
-  - sharp grotesk type, not rounded or cartoonish;
-  - quiet theme cues;
-  - shipped-app polish;
-  - motion inside the existing shapes.
-- **Fixed already:** verdicts always use colour + icon + words; type is at least 17 pt; tap targets are at least 48 dp; the app follows the OS font size; one onboarding screen.
-- **Unresolved:** the font must cover Devanagari and Latin and fit the sharp-grotesk taste, so the earlier Anek Devanagari pick is open again.
+- **Direction: Stone.** A *kasauti* is the jeweller's black touchstone, so the app is the stone:
+  - dark matte surfaces;
+  - one gold streak as the only accent;
+  - the verdict lands as a hallmark-style stamp;
+  - square geometry (6 px cards, 4 px buttons).
+  - Chosen over a CRED-like "Pop" direction to stay its own look. No BIS hallmark logo or look-alike, and no CRED branding.
+- **Dark only for now**, at the owner's request ("more premium"). All colours live in `src/ui/theme.ts`, so a light mode can be added if testers find dark hard to read.
+- **Type:** IBM Plex Sans Devanagari (it carries Latin, Devanagari and ₹ in one family) at 400/600, with IBM Plex Mono for amounts and UPI IDs.
+- **Motion:**
+  - the streak draws across the verdict card;
+  - the stamp lands;
+  - a streak sweeps the QR viewfinder;
+  - pressed buttons sink onto a gold edge. Only the commit actions get this: Check, Open UPI app, Allow camera, Call 1930.
+  - All of it is off when the phone's reduce-motion setting is on.
+- **Still fixed:** verdicts always use colour + icon + words; type is at least 17 pt; tap targets are at least 48 dp.
+- **Not built from the mockups:** the stone grain texture (needs an image asset).
+- **Mockups:** Claude design canvas "Kasauti design directions" (Stone page) and the moodboard, both private to the owner.
 
 ## Open items
 
 - Email SEBI for permission to bundle the intermediary lists (before M2).
-- A native Hindi speaker should review the copy.
+- A native Hindi speaker should review the copy, including the pause screen and the story cards (`src/ui/stories.ts`).
+- After phone testing, decide whether dark-only reads well for older users, or whether to add a light mode.
 - Check whether `Linking.openURL("upi://…")` shows the app chooser on the Realme 7.
 - Check whether UPI apps on iOS handle `upi://`.
 
@@ -127,7 +140,7 @@ docs/           PLAN.md, idea.md (the original pitch)
   - Phrase lists in English, Hinglish and Hindi.
   - Rules and verdicts.
   - Explanation copy in all three languages.
-- 79 tests pass, including a 61-case golden set. Every scam case is caught, with no false alarms.
+- 79 tests pass, including a 58-case golden set. Every scam case is caught, with no false alarms.
 - **Caveat:** I wrote the golden set myself, so it is not an independent test.
 
 **Done (second sitting, 23 Dec 2026):**
@@ -143,6 +156,26 @@ docs/           PLAN.md, idea.md (the original pitch)
 - 85 tests pass (engine, golden set, both probes, 4 screen tests); typecheck and lint are clean; the web export builds and works in Chrome.
 - Not done yet: the one onboarding screen; a localised header title; the phone tests.
 
+**Done (third sitting, 25–26 Dec 2026):**
+- **Design pass.** After the first four directions were rejected as generic, the work went to research (real fintech apps plus the inspiration list), then a moodboard, then Stone. Mockups of nine screens came first, and then the design was applied to the app. See the Design section above.
+- **New screens:**
+  - **Pause:** holding "pay anyway" on a Likely scam verdict no longer opens the UPI app. It asks *"Is someone telling you what to tap right now?"* "No" unlocks Continue. "Yes" hides Continue and shows "Stop here" with Call 1930.
+  - **How this scam works:** four 3-card stories (fake profits, recovery fee, prize fee, fake SEBI ID), picked from the verdict's reasons, in all three languages. Some cards show a small mock of what the victim sees.
+- **Repo, all pushed to GitHub** (owner's go-ahead each time):
+  - README rewritten with screenshots;
+  - banner taglines updated;
+  - MIT `LICENSE`;
+  - `PRIVACY.md` written from what the code actually does.
+- **CI** (`.github/workflows/ci.yml`): typecheck, lint, tests and a web build on every push and pull request.
+  - On a cold run the screen tests compile the whole app inside the test (about 2 minutes), so the config adds a 240 s test timeout, a cached Jest transform directory, and 2 workers. A cold run takes about 78 s.
+- **GitHub Pages:** `app.config.js` sets `experiments.baseUrl` from `EXPO_BASE_URL`, used only by the Pages build. The live site was tested end to end, including the 3-second hold, the pause and the stories.
+- 92 tests pass (engine, golden set, both probes, 6 screen-flow tests, story selection and copy coverage).
+- **Still not done:**
+  - the onboarding screen;
+  - the ESLint rule that keeps React Native out of `core/`;
+  - a native Hindi speaker's review of the new pause and story copy;
+  - anything on a real phone.
+
 **Next, in order** (rough sizes; each is one sitting):
 1. ~~**Independent probe**~~ (done, see above): a separate agent writes about 100 unseen messages (scam and genuine, three languages). Fix the misses without breaking the golden set, then repeat once.
 2. ~~**Screens**~~ (done, plain styling; onboarding screen still to add):
@@ -153,15 +186,16 @@ docs/           PLAN.md, idea.md (the original pitch)
    - Expo Go on the iPhone 17 and the Realme 7.
    - The ₹1 QR test on the Realme 7.
    - Note what `openURL("upi://…")` does on each.
-4. **Design pass (needs the owner):** three or four directions as mockups, from real app references and the inspiration list:
+4. ~~**Design pass**~~ (done: Stone, applied 25 Dec; see the Design section). Original plan:
    - `mobile-app-ui-design` for layout;
    - `react-native-design` for implementation;
    - `impeccable` for critique and polish;
    - `design-taste-frontend` for the web build.
    - The owner picks one direction, which is then applied.
-5. **Repo:**
-   - README rewrite, with the pitch moved to `docs/idea.md`.
-   - `PRIVACY.md`, an MIT `LICENSE`, and the ESLint rule that keeps React Native out of `core/`.
-   - CI (tsc, lint, jest), then GitHub Pages for the web checker.
-   - Push when the owner says so.
-6. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
+5. ~~**Repo**~~ (done 25–26 Dec, except the `core/` lint rule): README, `PRIVACY.md`, MIT `LICENSE`, CI and GitHub Pages, all pushed.
+6. **Small leftovers (one sitting):**
+   - The onboarding screen.
+   - A localised header title.
+   - The ESLint rule that keeps React Native imports out of `core/`.
+   - Stone grain texture, if it still feels needed after phone testing.
+7. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
