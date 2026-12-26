@@ -31,6 +31,17 @@ Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quar
 
 <sub>A personal project, built solo. It started as an idea for the iQOO Builders Cup 2026. Status: milestone 1 (the checker) is built; not yet tested on a real phone.</sub>
 
+## Walkthrough
+
+<p align="center">
+  <a href="docs/demo/walkthrough.mp4"><img src="docs/demo/preview.gif" width="100%" alt="Preview: a message promising guaranteed 40% returns is pasted into Kasauti, which answers Don't pay yet and lists the reasons"></a>
+</p>
+
+<p align="center">
+  <b><a href="docs/demo/walkthrough.mp4">Watch the full walkthrough (90 s, no sound) →</a></b><br>
+  <sub>Recorded from the web version. Messages, UPI IDs and numbers are made up.</sub>
+</p>
+
 ## Screens
 
 <table>
@@ -114,7 +125,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 119 tests: rules engine, golden set, both blind probes, screen flows
+npm test                # 120 tests: rules engine, golden set, both blind probes, screen flows
 npm run typecheck
 npm run lint
 ```

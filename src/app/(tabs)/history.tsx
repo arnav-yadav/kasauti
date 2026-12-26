@@ -21,11 +21,14 @@ const LOCALE: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-I
 
 export default function HistoryScreen() {
   const { lang } = useLang();
-  const [items, setItems] = useState<HistoryItem[]>([]);
+  // null until storage has been read, so "No checks yet" never flashes before the list.
+  const [items, setItems] = useState<HistoryItem[] | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      loadHistory().then(setItems);
+      loadHistory()
+        .then(setItems)
+        .catch(() => setItems((prev) => prev ?? []));
     }, []),
   );
 
@@ -36,7 +39,7 @@ export default function HistoryScreen() {
   return (
     <Screen>
       <FlatList
-        data={items}
+        data={items ?? []}
         keyExtractor={(i) => i.id}
         contentContainerStyle={styles.body}
         style={{ backgroundColor: color.bg }}
@@ -48,7 +51,7 @@ export default function HistoryScreen() {
             <Text style={text.muted}>{t('history_note', lang)}</Text>
           </View>
         }
-        ListEmptyComponent={<Text style={text.body}>{t('history_empty', lang)}</Text>}
+        ListEmptyComponent={items ? <Text style={text.body}>{t('history_empty', lang)}</Text> : undefined}
         renderItem={({ item }) => (
           <View style={styles.row}>
             <VerdictBadge kind={item.kind} title={VERDICT_COPY[`${item.kind}_title`][lang]} size="small" />
@@ -67,7 +70,7 @@ export default function HistoryScreen() {
           </View>
         )}
         ListFooterComponent={
-          items.length ? (
+          items?.length ? (
             <Button
               label={wipe.armed ? t('wipe_confirm', lang) : t('wipe', lang)}
               variant="secondary"
