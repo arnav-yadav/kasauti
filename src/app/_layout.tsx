@@ -9,10 +9,19 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { notifLogEnabled, notifyAvailable, setLogging } from '../../modules/kasauti-notify';
 import { LangProvider, useLang } from '@/state/lang';
 import { OnboardProvider, useOnboard } from '@/state/onboard';
 import { t } from '@/ui/strings';
 import { color, font } from '@/ui/theme';
+
+// The listener is in every Android build, but only the logging test build has a screen to stop it.
+// A regular build installed over the test build must not keep logging.
+if (notifyAvailable && !notifLogEnabled) {
+  try {
+    setLogging(false);
+  } catch {}
+}
 
 // Deep links to /verdict or /help still get the tabs underneath, so Back works.
 export const unstable_settings = { anchor: '(tabs)' };
