@@ -213,7 +213,7 @@ docs/           PLAN.md, idea.md (the original pitch)
 
    - **First EAS build (26 Dec):** the preview APK built cleanly, including the Kotlin OCR module. It's 160 MB because a universal APK carries all four CPU types; a store build (AAB) splits them.
 
-   Next: install the preview APK on the Realme 7, share a real WhatsApp message and screenshot (English and Hindi), and note OCR quality and speed.
+   Next: on the Realme 7, share a real WhatsApp message and screenshot (English and Hindi), and note OCR quality and speed. The logging APK includes the share flow too, so one install covers both tests.
 
    **M2, step 2: journey record (26 Dec).** Built in `src/core/journey.ts`, using only what History already keeps (time, reason keys, UPI IDs). Nothing new is stored, and Delete all clears it.
    - `journey_same_payee` (warn 3): the payee was in a message checked in the last 14 days that showed scam signs. Enough for Likely scam on its own.
@@ -241,4 +241,15 @@ docs/           PLAN.md, idea.md (the original pitch)
    2. **A week of real payments** on the Realme 7.
    3. **Go/no-go:** (a) do real payment notifications contain the UPI ID, not only a name? (b) did the listener survive 7 days on ColorOS without reopening the app? If (a) fails, shelve the feature and move on to the SEBI register or the share flow.
    4. **Only if both pass:** watch-list, matching, alerts, explanation screen, battery checklist, privacy notes, tests.
+
+   **Progress (26 Dec):**
+   - **Step 1 built.** `modules/kasauti-notify` (Kotlin): a `NotificationListenerService`, the UPI-app allow-list, and the bank-sender filter for Google Messages, `com.android.mms` and Samsung Messages.
+     - Other SMS are counted, not read. Other apps keep only the package name and a count, to find the Realme's real Messages package.
+     - Repeat posts are saved once; at most 300 entries, in app-private storage.
+   - **Log screen** (`src/app/notif-log.tsx`, English only): access state, logging switch, last payment notification, listener connected, the saved entries, Export (share menu) and Clear (two taps), plus the Realme battery steps.
+     - It appears only when `EXPO_PUBLIC_NOTIF_LOG=1`, which only the `logging` EAS profile sets. Linked from Check, under "Got scammed?".
+   - **Builds (26 Dec):** a preview APK with the journey record, and a `logging` APK, both built cleanly on EAS. The logging build proves the listener's Kotlin compiles.
+   - `PRIVACY.md` describes the test log. 106 tests pass, including a log-screen test.
+   - **Waiting on the owner:** install the logging APK on the Realme 7; grant access; set the battery options; Start logging; a week of real payments; then export the log for the go/no-go check.
+   - **First thing to report:** whether "Listener connected" shows a time after access is granted. "Never" means Android didn't start the listener.
 8. **Later (M2/M3):** see the milestones above. Before M2, email SEBI about bundling their lists.
