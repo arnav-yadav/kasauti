@@ -82,7 +82,7 @@ Rules decide, not a model. Extractors turn the text into typed signals; rules tu
 
 **Across checks**, two more warnings come from the last 14 days of History: paying a UPI ID that was in an earlier scam message (enough on its own for *Likely scam*), and paying a non-`@valid` ID after investment pitches (one pitch adds a warning; two or more tip it to *Likely scam*). A well-formed `@valid` payee is never penalised this way.
 
-**Signals it looks for** include guaranteed or impossible returns ("5% daily", "double in 30 days"), fees before a withdrawal, recovery and prize fees, "VIP tips" groups, institutional-account pitches, public-figure endorsements, APK links, urgency, and investment payees that are not `@valid`. It handles Hinglish, Devanagari, spaced-out letters and emoji noise.
+**Signals it looks for** include guaranteed or impossible returns ("5% daily", "double in 30 days"), fees before a withdrawal, recovery and prize fees, "VIP tips" groups, institutional-account pitches, public-figure endorsements, APK links, borrowed brand names in links, fake KYC notices, "digital arrest" threats, paid-task jobs, requests for an OTP or screen sharing, urgency, and investment payees that are not `@valid`. It handles Hinglish, Devanagari, spaced-out letters and emoji noise.
 
 **What the `@valid` check means.** The format is `<name>.<category>@valid<bank>`, for example `zenith.brk@validhdfc`, where `brk` means stock broker. Kasauti checks the format and spots lookalikes such as `@validhdfcc`. It cannot confirm that a firm is registered: there is no public list of `@valid` IDs and SEBI Check has no API. So **Kasauti never says "verified"**, and every verdict links to SEBI Check.
 
@@ -106,9 +106,11 @@ I test against messages I didn't write, then fix the misses and keep them as reg
 |---|---|---|
 | Golden set (written with the rules) | 58 | All pass |
 | Blind probe 1 (written by a separate agent) | 100 | 44% of scams caught at first, 3 false alarms; 92% and none after fixes |
-| **Blind probe 2 (unseen until the run)** | **80** | **27 of 40 scams caught (67.5%), 1 false alarm** |
+| Blind probe 2 | 80 | 27 of 40 scams caught at first (67.5%), 1 false alarm |
+| Blind probe 3 (harder, adds KYC, job and police scams) | 100 | 16 of 45 scams caught at first (36%), 6 false alarms |
+| **Blind probe 4 (unseen until the run)** | **100** | **15 of 45 scams caught (33%), 1 false alarm** |
 
-The honest number is probe 2's: **about two-thirds of unseen scams caught**. Both probes now pass in full, but the next accuracy claim needs a fresh blind set. The known gap is early "grooming" messages that make no payment ask yet; they come out as *Can't tell*. The planned journey tracking is meant to catch those.
+The honest number is probe 4's: **about one in three unseen scams gets a "Don't pay yet"**. Probes 3 and 4 were made harder on purpose and cover more kinds of scam than probe 2. A missed scam comes out as *Can't tell*, sometimes with a warning; none came out green. Adding rules cut false alarms but didn't catch more new scams, so the next step is a small on-device text model that works alongside the rules.
 
 ## Run it
 
@@ -125,7 +127,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 171 tests: rules engine, golden set, both blind probes, screen flows
+npm test                # 203 tests: rules engine, golden set, blind probes, screen flows
 npm run typecheck
 npm run lint
 ```
@@ -142,7 +144,7 @@ src/
     signals/    normaliser, phrase lists, extractors
     rules/      rules as typed data, with weights and severities
     copy/       reason text in English, Hinglish and Hindi
-    __fixtures__/  golden set and both blind probes
+    __fixtures__/  golden set and the blind probes
   state/        language, history and the in-memory hand-off between screens
   ui/           Stone theme, components, interface strings, story cards
 docs/PLAN.md    the build plan and progress notes

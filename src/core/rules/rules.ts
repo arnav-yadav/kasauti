@@ -20,6 +20,14 @@ export type ReasonKey =
   | 'mcc_mismatch'
   | 'securities_mcc_not_valid'
   | 'digital_arrest'
+  | 'task_scam'
+  | 'kyc_threat'
+  | 'broker_impersonation'
+  | 'brand_link'
+  | 'asks_secret'
+  | 'remote_access'
+  | 'secrecy'
+  | 'risky_link'
   | 'recovery_fee'
   | 'prize_fee'
   | 'guaranteed_returns'
@@ -115,12 +123,65 @@ const payeeRules: Rule = (c) => {
   return out;
 };
 
+const aboutMoney = (c: Ctx) =>
+  (['kyc', 'held_money', 'account_threat', 'broker_claim', 'money_demand'] as const).some((k) => c.has(k)) ||
+  c.all('link').some((l) => !l.known) ||
+  c.x.payees.length > 0;
+
 const RULES: Rule[] = [
   payeeRules,
   (c) => {
     const s = c.first('arrest_threat');
     const asks = c.has('money_demand') || c.has('bank_account') || c.x.payees.length > 0;
     return s && c.has('authority') && asks ? [r('digital_arrest', 'hard', 0, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    // "Like videos and earn", then pay to unlock the next task. The offer alone is a warning.
+    const task = c.first('task_job');
+    const job = task ?? c.first('easy_job');
+    if (!job || !c.has('earn')) return [];
+    // Government recruitment does charge fees, on its own website.
+    const links = c.all('link');
+    const official = links.length > 0 && links.every((l) => l.known);
+    if (c.has('pay_first') && !official) return [r('task_scam', 'hard', 0, { phrase: job.phrase })];
+    return task ? [r('task_scam', 'warn', 2, { phrase: task.phrase })] : [];
+  },
+  (c) => {
+    // Genuine KYC reminders send you to a branch, the app or an address we know.
+    const s = c.first('kyc');
+    const links = c.all('link');
+    const elsewhere = links.length > 0 ? links.some((l) => !l.known) : c.has('act_here');
+    return s && c.has('account_threat') && elsewhere ? [r('kyc_threat', 'warn', 2, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    // Families do ask each other for an OTP, so without any bank or money context it is only a warning.
+    const s = c.first('secret_ask');
+    return s ? [r('asks_secret', aboutMoney(c) ? 'hard' : 'warn', aboutMoney(c) ? 0 : 2, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    // Screen sharing at work is normal; with a bank account or KYC it is how accounts get emptied.
+    const s = c.first('remote_access');
+    return s && aboutMoney(c) ? [r('remote_access', 'hard', 0, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    const s = c.first('secrecy');
+    return s && (c.has('money_demand') || c.has('authority') || c.x.payees.length > 0 || c.investing)
+      ? [r('secrecy', 'warn', 2, { phrase: s.phrase })]
+      : [];
+  },
+  (c) => {
+    const s = c.first('brand_link');
+    return s ? [r('brand_link', 'warn', 2, { url: s.url, brand: s.brand })] : [];
+  },
+  (c) => {
+    const s = c.first('risky_link');
+    return s ? [r('risky_link', 'warn', 1, { url: s.url })] : [];
+  },
+  (c) => {
+    // Brokers don't run tips groups. Mentioning a broker is fine; speaking as one to sell tips is not.
+    const s = c.first('broker_claim');
+    const pitch = c.has('tips_group') || c.has('group_invite_link') || c.has('institutional_account');
+    return s && pitch ? [r('broker_impersonation', 'warn', 2, { phrase: s.phrase })] : [];
   },
   (c) => {
     // An @valid ID says nothing about the message around it, so these stop the green verdict.
@@ -172,7 +233,7 @@ const RULES: Rule[] = [
   },
   (c) => {
     const s = c.first('urgency');
-    return s && (c.investing || c.has('payment_ask') || c.x.payees.length > 0)
+    return s && (c.investing || (c.has('kyc') && c.has('account_threat')) || c.has('payment_ask') || c.x.payees.length > 0)
       ? [r('urgency', 'warn', 1, { phrase: s.phrase })]
       : [];
   },

@@ -9,8 +9,9 @@ import {
   term,
   type LexiconKey,
 } from './lexicon';
+import { borrowedBrand, hasRiskyEnding, isKnownHost } from './links';
 import { normalize } from './normalize';
-import { withoutWarnings } from './warning';
+import { isReport, secretAsked, withoutWarnings } from './warning';
 
 export interface Payee {
   upi: UpiId;
@@ -32,7 +33,20 @@ export type Signal =
   | { kind: 'money_demand'; phrase: string }
   | { kind: 'authority'; phrase: string }
   | { kind: 'arrest_threat'; phrase: string }
-  | { kind: 'link'; url: string }
+  | { kind: 'link'; url: string; known: boolean }
+  | { kind: 'brand_link'; url: string; brand: string }
+  | { kind: 'risky_link'; url: string }
+  | { kind: 'kyc'; phrase: string }
+  | { kind: 'secret_ask'; phrase: string }
+  | { kind: 'remote_access'; phrase: string }
+  | { kind: 'secrecy'; phrase: string }
+  | { kind: 'account_threat'; phrase: string }
+  | { kind: 'act_here'; phrase: string }
+  | { kind: 'broker_claim'; phrase: string }
+  | { kind: 'task_job'; phrase: string }
+  | { kind: 'easy_job'; phrase: string }
+  | { kind: 'earn'; phrase: string }
+  | { kind: 'pay_first'; phrase: string }
   | { kind: 'tips_group'; phrase: string }
   | { kind: 'institutional_account'; phrase: string }
   | { kind: 'app_download'; phrase: string }
@@ -133,9 +147,9 @@ const COMBOS: Combo[] = [
   {
     kind: 'recovery_fee',
     all: [
-      term('recover\\S*|wapas (?:dila|karwa|kara)\\S*|वापस (?:दिला|करवा)\\S*|refund karwa\\S*'),
-      term('lost|loss|fraud|scam|scammed|cheated|thag\\S*|ठग\\S*|नुकसान|dooba|duba|doobe|डूब\\S*'),
-      term('fees?|charges?|processing|registration|शुल्क|फीस'),
+      term('recover\\S*|wapas (?:dila|karwa|kara)\\S*|वापस (?:दिला|करवा)\\S*|refund (?:karwa\\S*|vibhag|cell|dept|department|officer)|वापस (?:\\S+ )?निकलवा\\S*'),
+      term('lost|loss|fraud|scam|scammed|cheated|thag\\S*|ठग\\S*|नुकसान|fasa|phasa|फंसा|dooba|duba|doobe|डूब\\S*'),
+      term('fees?|charges?|processing|registration|शुल्क|फीस|खर्च|प्रोसेसिंग'),
     ],
   },
   {
@@ -234,7 +248,8 @@ export function extract(input: string): Extraction {
   // What the sender claims or asks for, without the parts that warn about someone else.
   // A genuine warning never gives an ordinary UPI ID to pay, so then the whole message counts.
   const paysOrdinaryId = [...findUpiIds(input)].some((u) => classifyHandle(u).kind !== 'valid');
-  const claims = paysOrdinaryId ? normalized : withoutWarnings(normalized);
+  const reachable = paysOrdinaryId || [...input.matchAll(URL_RE)].some((m) => !isKnownHost(hostOf(m[0])));
+  const claims = paysOrdinaryId ? normalized : isReport(normalized) && !reachable ? '' : withoutWarnings(normalized);
   const signals: Signal[] = [];
   const payees: Payee[] = [];
   let payment: UpiPayment | undefined;
@@ -249,6 +264,16 @@ export function extract(input: string): Extraction {
       feeBeforeWithdrawal: 'fee_before_withdrawal',
       heldMoney: 'held_money',
       moneyDemand: 'money_demand',
+      kyc: 'kyc',
+      accountThreat: 'account_threat',
+      actHere: 'act_here',
+      remoteAccess: 'remote_access',
+      secrecy: 'secrecy',
+      brokerClaim: 'broker_claim',
+      taskJob: 'task_job',
+      easyJob: 'easy_job',
+      earn: 'earn',
+      payFirst: 'pay_first',
       authority: 'authority',
       arrestThreat: 'arrest_threat',
       tipsGroup: 'tips_group',
@@ -258,6 +283,9 @@ export function extract(input: string): Extraction {
     } as const)[key];
     signals.push({ kind, phrase });
   }
+
+  const secret = secretAsked(claims);
+  if (secret) signals.push({ kind: 'secret_ask', phrase: secret });
 
   const rate = findHighRate(claims) ?? findMoneyMultiple(claims);
   if (rate) signals.push({ kind: 'high_return_rate', rate });
@@ -321,7 +349,10 @@ export function extract(input: string): Extraction {
   for (const m of linkText.matchAll(URL_RE)) {
     const url = m[0].replace(/[.,;:!?)\]]+$/, '');
     const host = hostOf(url);
-    signals.push({ kind: 'link', url });
+    signals.push({ kind: 'link', url, known: isKnownHost(host) });
+    const brand = borrowedBrand(host);
+    if (brand) signals.push({ kind: 'brand_link', url, brand });
+    else if (hasRiskyEnding(host)) signals.push({ kind: 'risky_link', url });
     if (/\.apk(?:$|[?#])/i.test(url)) signals.push({ kind: 'apk_link', url });
     else if (SHORTENERS.includes(host)) signals.push({ kind: 'short_link', url });
     else if (GROUP_INVITE_HOSTS.includes(host)) signals.push({ kind: 'group_invite_link', url });

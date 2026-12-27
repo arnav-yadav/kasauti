@@ -1,6 +1,7 @@
 import { GOLDEN } from '../__fixtures__/golden';
 import { PROBE } from '../__fixtures__/probe1';
 import { PROBE2 } from '../__fixtures__/probe2';
+import { PROBE3 } from '../__fixtures__/probe3';
 import { check } from '../verdict';
 
 describe('golden set', () => {
@@ -24,6 +25,7 @@ describe('golden set', () => {
 describe.each([
   ['probe 1', PROBE],
   ['probe 2', PROBE2],
+  ['probe 3', PROBE3],
 ])('%s (regression)', (_name, PROBE) => {
   it('keeps >= 90% of scams flagged and no legit or unsure message flagged', () => {
     const scams = PROBE.filter((c) => c.label === 'scam');

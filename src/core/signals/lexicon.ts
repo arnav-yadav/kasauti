@@ -12,6 +12,10 @@ export function term(source: string): RegExp {
 
 const MONEY_WORDS = 'returns?|profits?|income|payouts?|earnings?|munafa|munafe|labh|kamai|मुनाफा|मुनाफे|रिटर्न|लाभ|कमाई|आमदनी';
 
+const BROKERS =
+  'zerodha|groww|upstox|angel ?(?:one|broking)|sharekhan|motilal oswal|5 ?paisa|dhan|icici ?(?:direct|securities)|hdfc ?(?:sky|securities)|kotak ?(?:securities|neo)|axis ?(?:direct|securities)|sbi ?(?:securities|mutual fund)|nuvama|iifl|geojit';
+const BROKERS_HI = 'जेरोधा|ज़ेरोधा|ग्रो|अपस्टॉक्स|एंजेल वन|शेयरखान|मोतीलाल ओसवाल';
+
 export const LEXICON = {
   investmentContext: [
     'invest(?:ment|ments|ing|or|ors)?|trading|trader|traders|trade',
@@ -46,6 +50,8 @@ export const LEXICON = {
     '(?:koi|zero) (?:risk|loss) (?:nahi|nahin|nhi)',
     `गारंटी(?: से| वाला| वाले|ड)? (?:${MONEY_WORDS})`,
     `पक्क[ाे] (?:${MONEY_WORDS})`,
+    `(?:${MONEY_WORDS}|upper circuits?|circuits?) (?:pakk[aei]|guarante+d?|पक्का|पक्के)`,
+    '\\d+ ?% (?:assured|guarante+d|pakka)|never lost|loss hua to (?:main|hum|mai)',
     'पैसा दोगुना|दोगुना (?:पैसा|मुनाफा|रिटर्न)',
     '(?:कोई )?(?:नुकसान|घाटा|जोखिम) नहीं',
   ],
@@ -80,22 +86,76 @@ export const LEXICON = {
     '(?:account|funds?|wallet|profit|amount|withdrawal) (?:is |are |has been |have been |got )?(?:frozen|freezed|blocked|locked|on hold)',
     // Not "account block ho gaya": families say that about a real bank account.
     '(?:account|wallet|withdrawal) (?:freeze|hold)',
+    '(?:regulatory|under|legal) hold|withdrawal is stuck|unfreezing (?:fee|charge)|paisa (?:atka|phasa|fasa)',
     'निकासी.{0,40}(?:शुल्क|फीस|टैक्स|कर)',
-    '(?:खाता|पैसा|फंड) (?:फ्रीज|ब्लॉक|बंद)',
+    '(?:खाता|खाते|पैसा|पैसे|फंड|शेयर|यूनिट|राशि|रकम)(?: \\S+){0,2} (?:फ्रीज|ब्लॉक|बंद|अटक\\S*|होल्ड)',
   ],
   /** The sender wants money moved now. "Do not pay anyone" does not count. */
   moneyDemand: [
     `(?<!(?:not|never|n't)(?: [^\\s.,!?;]+){0,3} )(?:pay|deposit|transfer|send|submit|remit)(?: [^\\s.!?]+){0,4}? (?:(?:₹|rs\\.?|inr) ?\\d[\\d,.]*|\\d[\\d,.]{2,}|money|funds?|amount|penalty|tax|taxes|fees?|charges?|gst|deposit|margin)`,
+    '(?:charge|fee|penalty|amount)(?: \\S+){0,4} payable|top ?up the|\\b(?:rtgs|neft|imps) (?:karo|karein|kariye|now)',
+    '(?:bhej|de|jama kar) (?:do|dena|dijiye)|(?:pe|par) (?:dalo|daalo|karo|bhejna)',
     '(?:must|has to|have to|needs? to|should) be (?:paid|deposited)',
-    '(?:jama|pay|transfer) (?:karo|kare|karein|kariye|kijiye|karna|karni|kar do)|bharo|bhariye|bharna|bhejo|bhejiye|bhejein|dena (?:hoga|padega)',
-    '(?:जमा|भुगतान|ट्रांसफर) (?:करें|करो|कीजिए|करना|कराएं)|भेजें|भेजो|भेजिए|देना होगा|देने होंगे|भरना होगा',
+    '(?<!(?:documents?|papers|form|kyc) )(?:jama|pay|transfer) (?:karo|kare|karein|kariye|kijiye|karna|karni|kar do)|bharo|bhariye|bharna|bhejo|bhejiye|bhejein|dena (?:hoga|padega)',
+    // Submitting papers is not a payment.
+    '(?<!(?:दस्तावेज|कागज|कागजात|फॉर्म|केवाईसी|kyc|डॉक्यूमेंट|documents?) )(?:जमा|भुगतान|ट्रांसफर) (?:करें|करो|कीजिए|करना|कराएं)|भेजें|भेजो|भेजिए|भेजना होगा|दें|देना होगा|देने होंगे|भरना होगा',
+  ],
+  kyc: ['(?:e-?|re-?|c-?)?kyc|(?:pan|aadhaa?r|nominee) (?:update|updation|link|linking|verification)|केवाईसी|ई-केवाईसी'],
+  /** What happens "unless you act": the account stops working. */
+  accountThreat: [
+    'block(?:ed|age)?|suspend(?:ed)?|suspension|frozen|freeze|deactivat\\S*|restricted|terminated|(?:account|a/c|demat|wallet) (?:will be |shall be )?closed|band ho\\S*',
+    'ब्लॉक|फ्रीज|सस्पेंड|निलंबित|बंद (?:हो|कर)\\S*',
+  ],
+  /** Lets a stranger see or control the phone. */
+  remoteAccess: ['any ?desk|team ?viewer|quick ?support|rust ?desk|air ?droid|screen ?shar(?:e|ing)|स्क्रीन शेयर|एनीडेस्क'],
+  /** Keeping the victim away from anyone who could stop them. */
+  secrecy: [
+    "(?:don't|do not|never) (?:tell|inform|discuss)|keep (?:this|it) (?:secret|confidential|between us)|this is confidential|(?:don't|do not) call (?:the )?(?:branch|bank|police)",
+    'kisi ko (?:mat|na|nahi|bataya|bhi mat)|kisi se (?:charcha|baat) (?:mat|na)|(?:group|ghar) (?:me|mein|pe) mat (?:bol|bata)\\S*|(?:phone|call) mat (?:kaat|kat)\\S*',
+    'किसी (?:को|से)(?: \\S+){0,2} (?:न|मत|ना) (?:करें|बताएं|बताना|करना)|फोन मत काट\\S*',
+  ],
+  /** Where the message wants you to act: a link, a caller or an app. */
+  actHere: [
+    'click|tap (?:here|on|the)|links?|link pe|call (?:now|us|me|on|karo|karein)|whatsapp (?:us|me|on|karo)|install|download',
+    '(?:\\+?91[ -]?)?[6-9]\\d{4} ?\\d{5}',
+    'लिंक|क्लिक|कॉल कर\\S*|डाउनलोड|इंस्टॉल',
+  ],
+  /** Someone speaking as a known broker, not just mentioning one. */
+  brokerClaim: [
+    `(?:${BROKERS}) (?:ka|ki) (?:naya|nayi)`,
+    `(?:from|with|at|of|behalf of) (?:the )?(?:${BROKERS})`,
+    `(?:${BROKERS}) (?:\\S+ )?(?:research|official|support|team|advisory|desk|vip|premium|customer care|helpdesk|analyst|expert|manager|executive)`,
+    `(?:${BROKERS}) (?:se|ki taraf se|से|की तरफ से|की ओर से)`,
+    `(?:${BROKERS_HI}) (?:से|की तरफ से|की ओर से|टीम|रिसर्च|सपोर्ट)`,
+  ],
+  /** Paid "tasks": likes, reviews and ratings. */
+  taskJob: [
+    '(?:like|likes|liking|subscribe|subscribing|follow|review|reviews|reviewing|rate|rating|ratings)\\b.{0,30}(?:youtube|instagram|google|maps?|hotels?|restaurants?|videos?|channels?|products?|movies?)',
+    '(?:youtube|instagram|google|maps?|hotels?|videos?)\\b.{0,20}(?:like|likes|subscribe|follow|review|reviews|rating|ratings)',
+    '(?:prepaid|premium|merchant|daily|online|telegram|paid) tasks?|tasks? (?:complete|poora|pura) (?:karo|karke|karein)',
+    '(?:वीडियो|यूट्यूब|रिव्यू|रेटिंग).{0,20}(?:लाइक|सब्सक्राइब|रिव्यू|करके)|टास्क',
+  ],
+  easyJob: ['work from home|part[- ]?time (?:job|work)|online (?:job|work)|data entry|typing (?:work|job|project)|ghar baithe|bharti|recruitment|vacancy|direct joining|घर बैठे|पार्ट ?टाइम|भर्ती'],
+  earn: [
+    'earn\\S*|salary|income|commission|per day|daily|kamao|kamaye|kamaiye|kama sakte|roz|payout|bonus|joining letter',
+    'कमाएं|कमाओ|कमाइए|कमाई|वेतन|सैलरी|रोज|रोजाना|महीने के|नियुक्ति पत्र',
+  ],
+  /** Money first, before any work or pay. "No registration fee" does not count. */
+  payFirst: [
+    '(?<!(?:no|without|zero|bina) (?:\\S+ )?)(?:registration|joining|training|activation|security|refundable|processing) (?:fee|fees|charges?|deposit|amount)',
+    '(?:pay|deposit|recharge)\\b.{0,40}(?:to |for )?(?:unlock|start|continue|activate|next|prepaid|task|level)',
+    'prepaid tasks?|top ?up|penalty (?:bharo|pay|jama)|(?:put|dalne|daalne|dalo|lagao)\\b.{0,30}(?:get back|wapas|milta|milega)',
+    '(?:registration|uniform|token|training|kit)(?: \\S+){0,6} (?:pehle|pahle|advance)|(?:level|task) (?:kholne|unlock)',
+    '(?:रजिस्ट्रेशन|डिलीवरी|ट्रेनिंग) (?:फीस|शुल्क|चार्ज)|(?:फीस|शुल्क|राशि) जमा|टोकन (?:दें|राशि|भेजें)',
   ],
   authority: [
-    'cbi|enforcement directorate|ed (?:officer|notice|office|department|se)|customs|narcotics|ncb|crime branch|cyber (?:crime|cell|police)|police',
+    'cbi|enforcement directorate|ed (?:officer|notice|office|department|se)|trai|inspector|sho|customs|narcotics|ncb|crime branch|cyber (?:crime|cell|police)|police',
     'सीबीआई|प्रवर्तन निदेशालय|कस्टम|नारकोटिक्स|क्राइम ब्रांच|साइबर (?:क्राइम|सेल)|पुलिस',
   ],
   arrestThreat: [
-    'digital arrest|arrest(?:ed)?|warrant|money laundering|jail',
+    // Bare "fir" is Hinglish for "then", so only clear police uses count.
+    'digital arrest|arrest(?:ed)?|warrant|money laundering|jail|hawala|mdma|drugs|(?:rape|police) case|case (?:me|mein) pakda',
+    'avoid (?:an )?fir|fir (?:ready|registered|darj|lodged|hogi|no)|police clearance|(?:numbers?|sim) (?:\\S+ ){0,4}disconnected',
     'giraftar\\S*|डिजिटल अरेस्ट|गिरफ्तार\\S*|वारंट|मनी लॉन्ड्रिंग|जेल',
   ],
   tipsGroup: [
@@ -106,11 +166,11 @@ export const LEXICON = {
     'insider (?:tips|news|info|information)',
     'multibagger|jackpot (?:stock|call|tips?)',
     'group (?:join|joint) (?:karo|kare|karein|kariye|kijiye)',
-    'tips (?:milenge|denge|dete|milte)',
+    'tips (?:milenge|denge|dete|milte)|(?:calls|tips|signals) (?:group|channel)|vip desk',
     '(?:वीआईपी|प्रीमियम) ग्रुप|ग्रुप (?:में )?(?:जुड़ें|जुड़िए|ज्वाइन)|टिप्स',
   ],
   institutionalAccount: [
-    'institutional (?:account|trading account|accounts|investor account|trading)',
+    'institutional (?:app|calls|account|trading account|accounts|investor account|trading)',
     '(?:fpi|fii|qib) (?:account|quota|privileges?|trading)',
     'institutional (?:quota|slot|slots|license|licence)',
     '(?:block|otc) (?:deals?|trades?|trading)',

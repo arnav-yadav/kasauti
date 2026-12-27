@@ -24,6 +24,7 @@ const PITCH: ReadonlySet<ReasonKey> = new Set<ReasonKey>([
   'high_return_rate',
   'institutional_account',
   'celebrity_pitch',
+  'broker_impersonation',
   'app_download',
   'apk_link',
   'fee_before_withdrawal',

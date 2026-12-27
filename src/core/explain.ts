@@ -8,6 +8,19 @@ export interface Explanation {
   lines: { severity: Severity; text: string }[];
 }
 
+/** Not every scam is an investment scam: name the kind when the evidence does. */
+function subtitleKey(v: Verdict): keyof typeof VERDICT_COPY {
+  if (v.kind !== 'likely_scam') return `${v.kind}_sub`;
+  const hard = v.reasons.filter((r) => r.severity === 'hard').map((r) => r.key);
+  if (hard.includes('digital_arrest')) return 'digital_arrest_sub';
+  if (hard.includes('task_scam')) return 'task_scam_sub';
+  // Asking for an OTP or remote access isn't tied to investing, so it doesn't decide the kind by itself.
+  const other = hard.filter((k) => k !== 'asks_secret' && k !== 'remote_access');
+  const notice = new Set(['kyc_threat', 'brand_link', 'asks_secret', 'remote_access']);
+  if (other.length === 0 && v.reasons.some((r) => notice.has(r.key))) return 'fake_notice_sub';
+  return 'likely_scam_sub';
+}
+
 /** Turns a verdict into sentences. Hard and warning reasons first; at most `max` lines. */
 export function explain(v: Verdict, lang: Lang, max = 4): Explanation {
   const lines = v.reasons
@@ -15,10 +28,9 @@ export function explain(v: Verdict, lang: Lang, max = 4): Explanation {
     .slice(0, max)
     .map((r) => ({ severity: r.severity, text: fill(REASON_COPY[r.key][lang], r.slots) }));
   if (lines.length === 0) lines.push({ severity: 'info', text: VERDICT_COPY.nothing_found[lang] });
-  const arrest = v.reasons.some((r) => r.key === 'digital_arrest');
   return {
     title: VERDICT_COPY[`${v.kind}_title`][lang],
-    subtitle: (arrest ? VERDICT_COPY.digital_arrest_sub : VERDICT_COPY[`${v.kind}_sub`])[lang],
+    subtitle: VERDICT_COPY[subtitleKey(v)][lang],
     lines,
   };
 }

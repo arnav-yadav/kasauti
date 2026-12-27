@@ -10,7 +10,7 @@ export type Lang = (typeof LANGS)[number];
 
 type Table<K extends string> = Record<K, Record<Lang, string>>;
 
-export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'digital_arrest_sub' | 'nothing_found'> = {
+export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'digital_arrest_sub' | 'task_scam_sub' | 'fake_notice_sub' | 'nothing_found'> = {
   likely_scam_title: { en: "Don't pay yet", hinglish: 'Abhi pay mat karo', hi: 'अभी भुगतान न करें' },
   likely_scam_sub: {
     en: 'This looks like an investment scam.',
@@ -21,6 +21,16 @@ export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` |
     en: 'This looks like a "digital arrest" scam. Hang up and call 1930.',
     hinglish: 'Yeh "digital arrest" scam jaisa lag raha hai. Call kaato aur 1930 pe call karo.',
     hi: 'यह "डिजिटल अरेस्ट" ठगी जैसा लग रहा है। कॉल काटें और 1930 पर कॉल करें।',
+  },
+  task_scam_sub: {
+    en: 'This looks like a job or task scam.',
+    hinglish: 'Yeh job ya task scam jaisa lag raha hai.',
+    hi: 'यह नौकरी या टास्क वाली ठगी जैसा लग रहा है।',
+  },
+  fake_notice_sub: {
+    en: "This looks like a fake notice. Don't open links or share codes; use the company's own app.",
+    hinglish: 'Yeh nakli notice lag raha hai. Link mat kholo aur code share mat karo; company ka apna app use karo.',
+    hi: 'यह नकली नोटिस लग रहा है। लिंक न खोलें और कोड न बताएं; कंपनी का अपना ऐप इस्तेमाल करें।',
   },
   cant_tell_title: { en: 'Not verified', hinglish: 'Verify nahi hua', hi: 'पुष्टि नहीं हुई' },
   cant_tell_sub: {
@@ -65,6 +75,46 @@ export const REASON_COPY: Table<ReasonKey> = {
     en: 'It threatens arrest ("{phrase}") and asks for money. Police, CBI and courts never arrest anyone over a call or ask for money to clear a case.',
     hinglish: 'Isme arrest ki dhamki ("{phrase}") dekar paise maange ja rahe hain. Police, CBI ya court call pe arrest nahi karte aur case band karne ke paise nahi maangte.',
     hi: 'इसमें गिरफ्तारी की धमकी ("{phrase}") देकर पैसे माँगे जा रहे हैं। पुलिस, CBI या अदालत कॉल पर गिरफ्तार नहीं करते और केस बंद करने के पैसे नहीं माँगते।',
+  },
+  task_scam: {
+    en: 'It offers easy money for small online tasks ("{phrase}"). These scams pay a little at first, then ask for bigger and bigger deposits.',
+    hinglish: 'Chhote online task ke badle aasaan paise ka offer hai ("{phrase}"). Aise scam pehle thoda dete hain, phir bade deposit maangte hain.',
+    hi: 'छोटे ऑनलाइन टास्क के बदले आसान पैसे का ऑफर है ("{phrase}")। ऐसी ठगी में पहले थोड़ा पैसा मिलता है, फिर बड़ी रकम जमा करने को कहा जाता है।',
+  },
+  kyc_threat: {
+    en: 'It says your account will stop unless you act on "{phrase}" through this message. Update KYC only in the company\'s own app, website or branch.',
+    hinglish: 'Isme "{phrase}" ke naam pe account band hone ka darr dikhaya ja raha hai. KYC sirf company ke apne app, website ya branch mein update karo.',
+    hi: 'इसमें "{phrase}" के नाम पर खाता बंद होने का डर दिखाया जा रहा है। KYC सिर्फ कंपनी के अपने ऐप, वेबसाइट या शाखा में अपडेट करें।',
+  },
+  broker_impersonation: {
+    en: 'It speaks as a known broker ("{phrase}") while inviting you to tips or special deals. Scammers often borrow broker names; ask the broker through its own app.',
+    hinglish: 'Yeh jaane-maane broker ke naam se ("{phrase}") tips ya special deal de raha hai. Scammer aksar broker ka naam use karte hain; broker ke apne app se poochho.',
+    hi: 'यह जाने-माने ब्रोकर के नाम से ("{phrase}") टिप्स या खास डील दे रहा है। ठग अक्सर ब्रोकर का नाम इस्तेमाल करते हैं; ब्रोकर के अपने ऐप से पूछें।',
+  },
+  asks_secret: {
+    en: 'It asks for your OTP, PIN or password ("{phrase}"). No bank, broker or officer ever needs it.',
+    hinglish: 'Isme aapka OTP, PIN ya password maanga ja raha hai ("{phrase}"). Kisi bank, broker ya officer ko iski zaroorat nahi hoti.',
+    hi: 'इसमें आपका OTP, PIN या पासवर्ड माँगा जा रहा है ("{phrase}")। किसी बैंक, ब्रोकर या अधिकारी को इसकी ज़रूरत नहीं होती।',
+  },
+  remote_access: {
+    en: 'It wants to see or control your phone ("{phrase}"). That lets a stranger read your OTPs and empty your account.',
+    hinglish: 'Isme aapka phone dekhne ya control karne ko bola ja raha hai ("{phrase}"). Isse koi bhi aapke OTP padhkar account khaali kar sakta hai.',
+    hi: 'इसमें आपका फ़ोन देखने या चलाने की अनुमति माँगी जा रही है ("{phrase}")। इससे कोई अनजान आपके OTP पढ़कर खाता खाली कर सकता है।',
+  },
+  secrecy: {
+    en: 'It tells you to keep this quiet or stay on the call ("{phrase}"). Scammers do this so nobody can warn you.',
+    hinglish: 'Isme kisi ko na batane ya call na kaatne ko bola ja raha hai ("{phrase}"). Scammer aisa isliye karte hain taaki koi aapko rok na sake.',
+    hi: 'इसमें किसी को न बताने या कॉल न काटने को कहा जा रहा है ("{phrase}")। ठग ऐसा इसलिए करते हैं ताकि कोई आपको रोक न सके।',
+  },
+  brand_link: {
+    en: 'The link {url} uses the name {brand}, but it isn\'t a {brand} address we know. Type the official address yourself or use the app.',
+    hinglish: 'Link {url} mein {brand} ka naam hai, par yeh {brand} ka woh address nahi hai jo hum jaante hain. Official address khud type karo ya app use karo.',
+    hi: 'लिंक {url} में {brand} का नाम है, पर यह {brand} का वह पता नहीं है जिसे हम जानते हैं। आधिकारिक पता खुद टाइप करें या ऐप इस्तेमाल करें।',
+  },
+  risky_link: {
+    en: 'The link {url} has an ending that throwaway scam sites often use.',
+    hinglish: 'Link {url} ki ending aisi hai jo scam sites aksar use karti hain.',
+    hi: 'लिंक {url} के आखिर का हिस्सा ऐसा है जो ठगी वाली साइटें अक्सर इस्तेमाल करती हैं।',
   },
   lookalike_handle: {
     en: '{payee} imitates a SEBI "@valid" ID but is not one. Real ones look like name.brk@validhdfc.',
