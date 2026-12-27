@@ -15,9 +15,10 @@ export function explain(v: Verdict, lang: Lang, max = 4): Explanation {
     .slice(0, max)
     .map((r) => ({ severity: r.severity, text: fill(REASON_COPY[r.key][lang], r.slots) }));
   if (lines.length === 0) lines.push({ severity: 'info', text: VERDICT_COPY.nothing_found[lang] });
+  const arrest = v.reasons.some((r) => r.key === 'digital_arrest');
   return {
     title: VERDICT_COPY[`${v.kind}_title`][lang],
-    subtitle: VERDICT_COPY[`${v.kind}_sub`][lang],
+    subtitle: (arrest ? VERDICT_COPY.digital_arrest_sub : VERDICT_COPY[`${v.kind}_sub`])[lang],
     lines,
   };
 }

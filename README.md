@@ -125,7 +125,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 120 tests: rules engine, golden set, both blind probes, screen flows
+npm test                # 171 tests: rules engine, golden set, both blind probes, screen flows
 npm run typecheck
 npm run lint
 ```

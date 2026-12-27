@@ -65,15 +65,38 @@ export const LEXICON = {
   ],
   feeBeforeWithdrawal: [
     '(?:pay|deposit|clear|submit|transfer)(?: the| your)? (?:\\S+ )?(?:tax|taxes|fees?|charges?|gst|tds|commission|security deposit|margin)\\b.{0,50}(?:withdraw|withdrawal|release|unlock|unfreeze|payout|redeem|credit)',
-    '(?:withdraw(?:al)?|unlock|release|unfreeze|activation|exit) (?:fee|fees|charges?|tax|amount)',
-    '(?:account|funds?|wallet|profit|amount) (?:is |are |has been |have been |got )?(?:frozen|freezed|blocked|locked|on hold)',
     'to (?:withdraw|unlock|release) (?:your )?(?:funds?|money|profits?|amount).{0,40}(?:pay|deposit)',
     '(?:to|for) (?:withdraw|unlock|release)\\S*.{0,60}(?:pay|deposit|clear)\\b.{0,40}(?:tax|fees?|charges?|gst|tds|deposit)',
     '(?:withdraw|withdrawal|nikal|nikaal)\\S*.{0,40}(?:se pehle|se pahle|ke liye|karne ke liye).{0,40}(?:tax|fee|charge|paise|amount|gst|tds)',
     '(?:tax|fee|charge|charges|gst|tds).{0,30}(?:pehle|pahle) (?:bharo|bhariye|bharna|jama|pay|do|dijiye|karo)',
-    'निकासी.{0,40}(?:शुल्क|फीस|टैक्स|कर)',
     '(?:टैक्स|फीस|शुल्क|कर).{0,30}पहले (?:जमा|भरें|भरो|दें|करें)',
+  ],
+  /**
+   * Said by scammers and by genuine banks and brokers (IPO money blocked, login locked, ATM charges).
+   * Counts as a withdrawal-fee scam only together with moneyDemand.
+   */
+  heldMoney: [
+    '(?:withdraw(?:al)?|unlock|release|unfreeze|activation|exit) (?:fee|fees|charges?|tax|amount)',
+    '(?:account|funds?|wallet|profit|amount|withdrawal) (?:is |are |has been |have been |got )?(?:frozen|freezed|blocked|locked|on hold)',
+    // Not "account block ho gaya": families say that about a real bank account.
+    '(?:account|wallet|withdrawal) (?:freeze|hold)',
+    'निकासी.{0,40}(?:शुल्क|फीस|टैक्स|कर)',
     '(?:खाता|पैसा|फंड) (?:फ्रीज|ब्लॉक|बंद)',
+  ],
+  /** The sender wants money moved now. "Do not pay anyone" does not count. */
+  moneyDemand: [
+    `(?<!(?:not|never|n't)(?: [^\\s.,!?;]+){0,3} )(?:pay|deposit|transfer|send|submit|remit)(?: [^\\s.!?]+){0,4}? (?:(?:₹|rs\\.?|inr) ?\\d[\\d,.]*|\\d[\\d,.]{2,}|money|funds?|amount|penalty|tax|taxes|fees?|charges?|gst|deposit|margin)`,
+    '(?:must|has to|have to|needs? to|should) be (?:paid|deposited)',
+    '(?:jama|pay|transfer) (?:karo|kare|karein|kariye|kijiye|karna|karni|kar do)|bharo|bhariye|bharna|bhejo|bhejiye|bhejein|dena (?:hoga|padega)',
+    '(?:जमा|भुगतान|ट्रांसफर) (?:करें|करो|कीजिए|करना|कराएं)|भेजें|भेजो|भेजिए|देना होगा|देने होंगे|भरना होगा',
+  ],
+  authority: [
+    'cbi|enforcement directorate|ed (?:officer|notice|office|department|se)|customs|narcotics|ncb|crime branch|cyber (?:crime|cell|police)|police',
+    'सीबीआई|प्रवर्तन निदेशालय|कस्टम|नारकोटिक्स|क्राइम ब्रांच|साइबर (?:क्राइम|सेल)|पुलिस',
+  ],
+  arrestThreat: [
+    'digital arrest|arrest(?:ed)?|warrant|money laundering|jail',
+    'giraftar\\S*|डिजिटल अरेस्ट|गिरफ्तार\\S*|वारंट|मनी लॉन्ड्रिंग|जेल',
   ],
   tipsGroup: [
     '(?:vip|premium|private|exclusive|elite|insider) (?:group|channel|club|community|batch|membership|members|calls)',

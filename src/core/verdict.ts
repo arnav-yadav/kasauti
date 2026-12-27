@@ -5,7 +5,8 @@ import { evaluate, isInvesting, SCAM_THRESHOLD, type Reason, type Severity } fro
 import type { UpiPayment } from './upi/uri';
 
 /**
- * - matches_sebi_format: every payee is a well-formed SEBI @valid handle and nothing else is wrong.
+ * - matches_sebi_format: every payee is a well-formed SEBI @valid handle, nothing else is wrong, and
+ *   the message has no link, threat or "account blocked" (valid_format_only).
  *   It is never "verified": there is no public list of @valid IDs.
  * - cant_tell: nothing proves it is safe. Not a "safe" verdict.
  * - likely_scam: a hard sign, or warning signs adding up to SCAM_THRESHOLD.
@@ -32,8 +33,9 @@ export function decide(x: Extraction, extra: readonly Reason[] = []): Verdict {
   const score = reasons.reduce((s, r) => s + r.weight, 0);
   const hard = reasons.some((r) => r.severity === 'hard');
   const allValid = x.payees.length > 0 && x.payees.every((p) => p.handle.kind === 'valid');
+  const clean = score === 0 && !reasons.some((r) => r.key === 'valid_format_only');
   const kind: VerdictKind =
-    hard || score >= SCAM_THRESHOLD ? 'likely_scam' : allValid && score === 0 ? 'matches_sebi_format' : 'cant_tell';
+    hard || score >= SCAM_THRESHOLD ? 'likely_scam' : allValid && clean ? 'matches_sebi_format' : 'cant_tell';
   const v: Verdict = { kind, score, reasons, payees: x.payees, investing: isInvesting(x) };
   if (x.payment) v.payment = x.payment;
   return v;

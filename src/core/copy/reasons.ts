@@ -10,12 +10,17 @@ export type Lang = (typeof LANGS)[number];
 
 type Table<K extends string> = Record<K, Record<Lang, string>>;
 
-export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'nothing_found'> = {
+export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'digital_arrest_sub' | 'nothing_found'> = {
   likely_scam_title: { en: "Don't pay yet", hinglish: 'Abhi pay mat karo', hi: 'अभी भुगतान न करें' },
   likely_scam_sub: {
     en: 'This looks like an investment scam.',
     hinglish: 'Yeh investment scam jaisa lag raha hai.',
     hi: 'यह निवेश ठगी जैसा लग रहा है।',
+  },
+  digital_arrest_sub: {
+    en: 'This looks like a "digital arrest" scam. Hang up and call 1930.',
+    hinglish: 'Yeh "digital arrest" scam jaisa lag raha hai. Call kaato aur 1930 pe call karo.',
+    hi: 'यह "डिजिटल अरेस्ट" ठगी जैसा लग रहा है। कॉल काटें और 1930 पर कॉल करें।',
   },
   cant_tell_title: { en: 'Not verified', hinglish: 'Verify nahi hua', hi: 'पुष्टि नहीं हुई' },
   cant_tell_sub: {
@@ -50,6 +55,16 @@ export const REASON_COPY: Table<ReasonKey> = {
     en: 'The bank part "{bank}" is not one we have seen in SEBI documents. Confirm on SEBI Check.',
     hinglish: 'Bank wala hissa "{bank}" humne SEBI documents mein nahi dekha. SEBI Check pe confirm karo.',
     hi: 'बैंक वाला हिस्सा "{bank}" हमने SEBI दस्तावेज़ों में नहीं देखा। SEBI Check पर पुष्टि करें।',
+  },
+  valid_format_only: {
+    en: 'The UPI ID has the right format, but the message around it has a link, a threat or a "blocked account". Contact the company through its own app or website before paying.',
+    hinglish: 'UPI ID ka format sahi hai, par message mein link, dhamki ya "account blocked" jaisi baat hai. Pay karne se pehle company ke apne app ya website se contact karo.',
+    hi: 'UPI ID का फॉर्मेट सही है, पर संदेश में लिंक, धमकी या "खाता ब्लॉक" जैसी बात है। भुगतान से पहले कंपनी के अपने ऐप या वेबसाइट से संपर्क करें।',
+  },
+  digital_arrest: {
+    en: 'It threatens arrest ("{phrase}") and asks for money. Police, CBI and courts never arrest anyone over a call or ask for money to clear a case.',
+    hinglish: 'Isme arrest ki dhamki ("{phrase}") dekar paise maange ja rahe hain. Police, CBI ya court call pe arrest nahi karte aur case band karne ke paise nahi maangte.',
+    hi: 'इसमें गिरफ्तारी की धमकी ("{phrase}") देकर पैसे माँगे जा रहे हैं। पुलिस, CBI या अदालत कॉल पर गिरफ्तार नहीं करते और केस बंद करने के पैसे नहीं माँगते।',
   },
   lookalike_handle: {
     en: '{payee} imitates a SEBI "@valid" ID but is not one. Real ones look like name.brk@validhdfc.',

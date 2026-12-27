@@ -10,6 +10,7 @@ import {
   type LexiconKey,
 } from './lexicon';
 import { normalize } from './normalize';
+import { withoutWarnings } from './warning';
 
 export interface Payee {
   upi: UpiId;
@@ -27,6 +28,11 @@ export type Signal =
   | { kind: 'high_return_rate'; rate: string }
   | { kind: 'urgency'; phrase: string }
   | { kind: 'fee_before_withdrawal'; phrase: string }
+  | { kind: 'held_money'; phrase: string }
+  | { kind: 'money_demand'; phrase: string }
+  | { kind: 'authority'; phrase: string }
+  | { kind: 'arrest_threat'; phrase: string }
+  | { kind: 'link'; url: string }
   | { kind: 'tips_group'; phrase: string }
   | { kind: 'institutional_account'; phrase: string }
   | { kind: 'app_download'; phrase: string }
@@ -145,6 +151,7 @@ const COMBOS: Combo[] = [
     all: [term('fixed deposits?|fds?|recurring deposits?|एफडी|सावधि जमा|post office|ppf|nsc|senior citizens?')],
   },
 ];
+const ATM = term('atm|एटीएम');
 const FIGURE_ROLE = term('actor|actress|cricketer|industrialist|billionaire|finance minister|rbi governor|उद्योगपति|अभिनेता|अभिनेत्री|वित्त मंत्री|क्रिकेटर');
 const FIGURE_CLAIM = term('reveal\\S*|secret|raaz|raz|राज|khud|personally|recommends?|endorse\\S*|live tv|interview|bol (?:rahi|raha|rahe)|खोला');
 
@@ -224,18 +231,26 @@ export function extract(input: string): Extraction {
     .filter(Boolean)
     .join(' . ');
   const normalized = normalize(linkWords ? `${input} . ${linkWords}` : input);
+  // What the sender claims or asks for, without the parts that warn about someone else.
+  // A genuine warning never gives an ordinary UPI ID to pay, so then the whole message counts.
+  const paysOrdinaryId = [...findUpiIds(input)].some((u) => classifyHandle(u).kind !== 'valid');
+  const claims = paysOrdinaryId ? normalized : withoutWarnings(normalized);
   const signals: Signal[] = [];
   const payees: Payee[] = [];
   let payment: UpiPayment | undefined;
 
   for (const key of Object.keys(COMPILED) as LexiconKey[]) {
-    const phrase = firstMatch(key, normalized);
+    const phrase = firstMatch(key, key === 'investmentContext' ? normalized : claims);
     if (!phrase) continue;
     const kind = ({
       investmentContext: 'investment_context',
       guaranteedReturns: 'guaranteed_returns',
       urgency: 'urgency',
       feeBeforeWithdrawal: 'fee_before_withdrawal',
+      heldMoney: 'held_money',
+      moneyDemand: 'money_demand',
+      authority: 'authority',
+      arrestThreat: 'arrest_threat',
       tipsGroup: 'tips_group',
       institutionalAccount: 'institutional_account',
       appDownload: 'app_download',
@@ -244,13 +259,18 @@ export function extract(input: string): Extraction {
     signals.push({ kind, phrase });
   }
 
-  const rate = findHighRate(normalized) ?? findMoneyMultiple(normalized);
+  const rate = findHighRate(claims) ?? findMoneyMultiple(claims);
   if (rate) signals.push({ kind: 'high_return_rate', rate });
 
   for (const c of COMBOS) {
-    const phrase = combo(c.all, normalized);
+    // Recovery scams talk about scammers themselves, so those match on the whole message.
+    const phrase = combo(c.all, c.kind === 'fee_before_withdrawal' ? claims : normalized);
     if (phrase) {
-      if (c.kind === 'fee_before_withdrawal' && signals.some((s) => s.kind === c.kind)) continue;
+      if (c.kind === 'fee_before_withdrawal') {
+        if (signals.some((s) => s.kind === c.kind)) continue;
+        // A bank's ATM charges, with nobody asking for money.
+        if (combo([ATM], normalized) && !signals.some((s) => s.kind === 'money_demand')) continue;
+      }
       signals.push({ kind: c.kind, phrase });
     }
   }
@@ -301,6 +321,7 @@ export function extract(input: string): Extraction {
   for (const m of linkText.matchAll(URL_RE)) {
     const url = m[0].replace(/[.,;:!?)\]]+$/, '');
     const host = hostOf(url);
+    signals.push({ kind: 'link', url });
     if (/\.apk(?:$|[?#])/i.test(url)) signals.push({ kind: 'apk_link', url });
     else if (SHORTENERS.includes(host)) signals.push({ kind: 'short_link', url });
     else if (GROUP_INVITE_HOSTS.includes(host)) signals.push({ kind: 'group_invite_link', url });

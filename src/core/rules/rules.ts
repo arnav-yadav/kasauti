@@ -12,12 +12,14 @@ export type Severity = 'hard' | 'warn' | 'info' | 'good';
 export type ReasonKey =
   | 'valid_handle'
   | 'valid_bank_unconfirmed'
+  | 'valid_format_only'
   | 'lookalike_handle'
   | 'investment_payee_not_valid'
   | 'not_valid_handle'
   | 'not_valid_handle_neutral'
   | 'mcc_mismatch'
   | 'securities_mcc_not_valid'
+  | 'digital_arrest'
   | 'recovery_fee'
   | 'prize_fee'
   | 'guaranteed_returns'
@@ -116,6 +118,18 @@ const payeeRules: Rule = (c) => {
 const RULES: Rule[] = [
   payeeRules,
   (c) => {
+    const s = c.first('arrest_threat');
+    const asks = c.has('money_demand') || c.has('bank_account') || c.x.payees.length > 0;
+    return s && c.has('authority') && asks ? [r('digital_arrest', 'hard', 0, { phrase: s.phrase })] : [];
+  },
+  (c) => {
+    // An @valid ID says nothing about the message around it, so these stop the green verdict.
+    const p = c.x.payees.find((x) => x.handle.kind === 'valid');
+    return p && (c.has('link') || c.has('held_money') || c.has('arrest_threat'))
+      ? [r('valid_format_only', 'info', 0, { payee: p.upi.id })]
+      : [];
+  },
+  (c) => {
     const s = c.first('guaranteed_returns');
     if (!s || !c.investing) return [];
     // A bank FD may say "guaranteed 7.25%"; with no implausible rate, that is not a scam sign.
@@ -127,7 +141,8 @@ const RULES: Rule[] = [
     return s ? [r('high_return_rate', 'hard', 0, { rate: s.rate })] : [];
   },
   (c) => {
-    const s = c.first('fee_before_withdrawal');
+    // "Account blocked" or "withdrawal charges" alone is also what genuine banks and brokers write.
+    const s = c.first('fee_before_withdrawal') ?? (c.has('money_demand') ? c.first('held_money') : undefined);
     return s ? [r('fee_before_withdrawal', 'hard', 0, { phrase: s.phrase })] : [];
   },
   (c) => {
