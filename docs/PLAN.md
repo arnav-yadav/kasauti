@@ -250,7 +250,7 @@ docs/           PLAN.md, idea.md (the original pitch)
      - It appears only when `EXPO_PUBLIC_NOTIF_LOG=1`, which only the `logging` EAS profile sets. Linked from Check, under "Got scammed?".
    - **Builds (26 Dec):** a preview APK with the journey record, and a `logging` APK, both built cleanly on EAS. The logging build proves the listener's Kotlin compiles.
    - `PRIVACY.md` describes the test log. 106 tests pass, including a log-screen test.
-   - **Current logging APK (27 Dec, from `20facb4`):** https://expo.dev/artifacts/eas/kyJjqyay4701maa8Syow2rUISR7kUJX5Y43HZk6-3E8.apk
+   - **Current logging APK (27 Dec, from `20facb4`):** EAS build `41317655`, on the owner's Expo account. No download link here, because this repo is public and logging builds are for the owner's phone only.
      - Has Copy number and the History fix. It replaces both earlier logging APKs (26 Dec, and 27 Dec from `c9b1d5d`), and should install over them and keep History and the log. Not yet tried on a phone.
    - **Guard:** regular builds turn notification logging off at launch, so installing one over a logging build stops the log.
    - **Waiting on the owner:** install the current logging APK on the Realme 7; grant access; set the battery options; Start logging; a week of real payments; then export the log for the go/no-go check.
