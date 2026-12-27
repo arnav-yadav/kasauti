@@ -9,7 +9,7 @@ Kasauti checks an investment payment before you pay. You paste a message or scan
 | Verdict | Meaning | Look |
 |---|---|---|
 | Matches SEBI format | The payee is a well-formed SEBI `@valid` UPI ID (later: also found in the bundled SEBI register, with its date) and nothing else is wrong | green, shield icon |
-| Can't tell | Nothing proves it is safe. This is not a "safe" verdict | amber, question icon |
+| Can't tell | Nothing proves it is safe. This is not a "safe" verdict | amber; `!` with warning signs (same 3 s hold as red), `?` otherwise |
 | Likely scam | One or more serious warning signs | red, stop icon, "Don't pay yet", hold for 3 s to continue |
 
 Kasauti never says "verified". No public list of `@valid` IDs exists, and SEBI Check has no API, so every verdict links to SEBI Check for the final answer.
@@ -288,5 +288,29 @@ docs/           PLAN.md, idea.md (the original pitch)
    | 2. Journey record | Built; in both APKs | Covered by the same phone test |
    | 3. Payment alerts | Current logging APK ready, not yet tried on a phone | Owner: a week of logging, then the go/no-go check |
    | 4. SEBI register | Copy number shipped; engine on test data | Owner sends the request to SEBI; the scraper and real data wait for permission |
+
+   **Engine work (27–28 Dec):**
+   - **Wrong colours fixed** (`b961547`): genuine bank and IPO notices no longer go red, and a scam message with an `@valid` ID no longer goes green.
+   - **New scam families** (`28ed7f7`): digital arrest, pay-to-unlock jobs, fake KYC, OTP and screen-sharing requests, fake-brand links. Kasauti never calls a link safe.
+   - **Blind results, first runs:** probe 3 caught 16 of 45 scams as red with 6 of 55 false reds. After the fixes, probe 4 caught 15 of 45 with 1 of 55 false. More rules cut false alarms but don't catch more new scams.
+
+   **"Can't tell" split (28 Dec):** the verdict kind stays `cant_tell`; `doubt` says why.
+   | Case | Stamp | Paying |
+   |---|---|---|
+   | Warning signs, below the red line | Warning signs | 3 s hold, then the pause |
+   | Ordinary UPI ID, no warning signs | Unknown UPI ID | one tap |
+   | No warning signs, no UPI ID | Can't tell | no payment to make |
+   - Each has its own "What to do now" step, also read aloud. History shows the same stamp; older entries keep "Not verified".
+   - An `@valid` ID next to a link or threat keeps "Not verified" and its own reason.
+
+   **Small text model (planned 28 Dec with a second-opinion agent; not built).**
+   - **Real messages first:** about 300 genuine and 100 scam (100 in total is a fine start), from the owner's phone and family who agree. They stay on the owner's computer, never in this repo. `scripts/clean_messages.py` replaces personal details, and the owner reads the result before it is used.
+   - **Then** 600–800 varied practice messages, many as scam and genuine versions of the same situation. Near-duplicates are grouped, and a whole writer and scam family are held out.
+   - **Model:** hashed words and letter groups with logistic regression, about 90 KB, run in plain TypeScript on the phone and the web.
+   - **What it may do:** add an amber note, or turn a result red only together with another warning sign. Never red alone, never green, no percentages shown. `journey_pitch` doesn't count as the other sign at first.
+   - **Pass mark, tested once on unseen real messages:** at most 1 extra false red and 6 unnecessary amber notes in 300 genuine; a red or a note on at least 15 percentage points more scams than the rules alone. Otherwise it is left out.
+   - **Why real messages:** in the experiment the model alone caught 33 of 45 when trained on a similar AI-written set, and 23 of 45 without it.
+
+   **Next small fixes (agreed 27 Dec):** tab icons; "call your bank" next to 1930 in Help.
 
 8. **Later (M2/M3):** see the milestones above.

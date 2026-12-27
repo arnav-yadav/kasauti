@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { LANGS, type VerdictKind } from '@/core';
+import { LANGS, type Doubt, type VerdictKind } from '@/core';
 import { useLang } from '@/state/lang';
 
 import { LANG_LABEL, t } from './strings';
@@ -93,13 +93,22 @@ export function Button({
 }
 
 /**
- * Press and hold to confirm. Used to continue past a "Likely scam" verdict.
- * The red bar fills over `ms`; letting go early drains it.
+ * Press and hold to confirm. Used to continue past a "Likely scam" verdict (red) or warning signs (amber).
+ * The bar fills over `ms`; letting go early drains it.
  */
-export function HoldButton({ label, onConfirm, ms = 3000 }: { label: string; onConfirm: () => void; ms?: number }) {
+export function HoldButton({
+  label,
+  onConfirm,
+  tint = verdictColor.likely_scam.fg,
+  ms = 3000,
+}: {
+  label: string;
+  onConfirm: () => void;
+  tint?: string;
+  ms?: number;
+}) {
   const [progress] = useState(() => new Animated.Value(0));
   const anim = useRef<Animated.CompositeAnimation | null>(null);
-  const red = verdictColor.likely_scam.fg;
 
   const start = () => {
     anim.current = Animated.timing(progress, { toValue: 1, duration: ms, easing: Easing.linear, useNativeDriver: false });
@@ -122,9 +131,9 @@ export function HoldButton({ label, onConfirm, ms = 3000 }: { label: string; onC
       accessibilityHint={label}
       onPressIn={start}
       onPressOut={cancel}
-      style={[styles.button, styles.hold, { borderColor: red }]}>
-      <Animated.View style={[styles.holdFill, { width, backgroundColor: red }]} />
-      <Text style={[styles.buttonText, { color: red }]}>{label}</Text>
+      style={[styles.button, styles.hold, { borderColor: tint }]}>
+      <Animated.View style={[styles.holdFill, { width, backgroundColor: tint }]} />
+      <Text style={[styles.buttonText, { color: tint }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -150,10 +159,12 @@ export function LangSwitch() {
 /** The hallmark stamp: colour + icon + words, always together. Lands with a small press on first show. */
 export function VerdictBadge({
   kind,
+  doubt,
   title,
   size = 'large',
 }: {
   kind: VerdictKind;
+  doubt?: Doubt;
   title: string;
   size?: 'large' | 'small';
 }) {
@@ -183,7 +194,7 @@ export function VerdictBadge({
       <View style={[styles.stampCell, small && styles.stampCellSmall]}>
         <View style={[styles.stampIcon, { backgroundColor: c.fg }, small && styles.stampIconSmall]}>
           <Text style={[styles.stampGlyph, { color: c.onFg }, small && { fontSize: 11 }]} accessibilityElementsHidden>
-            {c.icon}
+            {doubt && doubt !== 'warnings' ? '?' : c.icon}
           </Text>
         </View>
       </View>

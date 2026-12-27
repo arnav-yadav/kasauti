@@ -3,14 +3,22 @@
  * DRAFT: a native Hindi speaker should review the hi and hinglish strings.
  */
 import type { ReasonKey } from '../rules/rules';
-import type { VerdictKind } from '../verdict';
+import type { Doubt, VerdictKind } from '../verdict';
 
 export const LANGS = ['en', 'hinglish', 'hi'] as const;
 export type Lang = (typeof LANGS)[number];
 
 type Table<K extends string> = Record<K, Record<Lang, string>>;
 
-export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` | 'digital_arrest_sub' | 'task_scam_sub' | 'fake_notice_sub' | 'nothing_found'> = {
+export const VERDICT_COPY: Table<
+  | `${VerdictKind}_title`
+  | `${VerdictKind}_sub`
+  | `${Doubt}_${'title' | 'sub' | 'next'}`
+  | 'digital_arrest_sub'
+  | 'task_scam_sub'
+  | 'fake_notice_sub'
+  | 'nothing_found'
+> = {
   likely_scam_title: { en: "Don't pay yet", hinglish: 'Abhi pay mat karo', hi: 'अभी भुगतान न करें' },
   likely_scam_sub: {
     en: 'This looks like an investment scam.',
@@ -38,6 +46,39 @@ export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` |
     hinglish: 'Paisa kisko ja raha hai, hum confirm nahi kar paaye. Pay karne se pehle check karo.',
     hi: 'पैसा किसे जा रहा है, हम पुष्टि नहीं कर पाए। भुगतान से पहले जाँच करें।',
   },
+  warnings_title: { en: 'Warning signs', hinglish: 'Warning signs hain', hi: 'चेतावनी के संकेत' },
+  warnings_sub: {
+    en: "Something here looks wrong, but it's not enough to call it a scam.",
+    hinglish: 'Yahan kuch gadbad lag raha hai, par ise scam kehne ke liye kaafi nahi hai.',
+    hi: 'यहाँ कुछ गड़बड़ लग रही है, पर इसे ठगी कहने के लिए यह काफ़ी नहीं है।',
+  },
+  warnings_next: {
+    en: "Don't pay or reply yet. First call the person or company on a number you already have, not one from this message.",
+    hinglish: 'Abhi pay ya reply mat karo. Pehle us insaan ya company ko us number pe call karo jo aapke paas pehle se hai, is message wale number pe nahi.',
+    hi: 'अभी भुगतान या जवाब न दें। पहले उस व्यक्ति या कंपनी को उस नंबर पर कॉल करें जो आपके पास पहले से है, इस संदेश वाले नंबर पर नहीं।',
+  },
+  ordinary_id_title: { en: 'Unknown UPI ID', hinglish: 'Anjaan UPI ID', hi: 'अनजान UPI ID' },
+  ordinary_id_sub: {
+    en: "Anyone can have a UPI ID like this. We can't tell who owns it.",
+    hinglish: 'Aisi UPI ID koi bhi bana sakta hai. Yeh kiski hai, hum nahi bata sakte.',
+    hi: 'ऐसी UPI ID कोई भी बना सकता है। यह किसकी है, हम नहीं बता सकते।',
+  },
+  ordinary_id_next: {
+    en: "Before you enter your PIN, check the name your UPI app shows. If it isn't who you meant to pay, stop.",
+    hinglish: 'PIN daalne se pehle UPI app mein dikh raha naam check karo. Agar aap kisi aur ko pay karna chahte the, to ruk jao.',
+    hi: 'PIN डालने से पहले UPI ऐप में दिख रहा नाम जाँचें। अगर आप किसी और को भुगतान करना चाहते थे, तो रुक जाएँ।',
+  },
+  nothing_title: { en: "Can't tell", hinglish: 'Pata nahi chala', hi: 'पता नहीं चला' },
+  nothing_sub: {
+    en: "Nothing here proves it's safe or a scam.",
+    hinglish: 'Yeh safe hai ya scam, yahan kuch bhi saabit nahi karta.',
+    hi: 'यह सुरक्षित है या ठगी, यहाँ कुछ भी साबित नहीं करता।',
+  },
+  nothing_next: {
+    en: 'If it asks for money, a code or an app install, first call the person or company on a number you already have.',
+    hinglish: 'Agar yeh paisa, code ya app install maange, to pehle us insaan ya company ko us number pe call karo jo aapke paas pehle se hai.',
+    hi: 'अगर इसमें पैसा, कोड या ऐप इंस्टॉल करने को कहा गया है, तो पहले उस व्यक्ति या कंपनी को उस नंबर पर कॉल करें जो आपके पास पहले से है।',
+  },
   matches_sebi_format_title: {
     en: 'Matches SEBI format',
     hinglish: 'SEBI format se match',
@@ -49,9 +90,9 @@ export const VERDICT_COPY: Table<`${VerdictKind}_title` | `${VerdictKind}_sub` |
     hi: 'UPI ID सही SEBI "@valid" फॉर्मेट में है। बड़े भुगतान से पहले SEBI Check पर पुष्टि करें।',
   },
   nothing_found: {
-    en: "We found no investment warning signs. That doesn't make it safe.",
-    hinglish: 'Koi investment warning sign nahi mila. Iska matlab safe nahi hai.',
-    hi: 'निवेश से जुड़ा कोई चेतावनी संकेत नहीं मिला। इसका मतलब सुरक्षित नहीं है।',
+    en: "We found no warning signs that we know of. That doesn't make it safe.",
+    hinglish: 'Humein koi jaana-pehchaana warning sign nahi mila. Iska matlab safe nahi hai.',
+    hi: 'हमें कोई जाना-पहचाना चेतावनी संकेत नहीं मिला। इसका मतलब सुरक्षित नहीं है।',
   },
 };
 

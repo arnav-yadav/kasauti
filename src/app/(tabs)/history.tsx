@@ -2,7 +2,7 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
-import { VERDICT_COPY, type Lang } from '@/core';
+import { verdictTitle, type Lang } from '@/core';
 import { loadHistory, wipeHistory, type HistoryItem } from '@/state/history';
 import type { CheckSource } from '@/state/pending';
 import { useLang } from '@/state/lang';
@@ -54,7 +54,7 @@ export default function HistoryScreen() {
         ListEmptyComponent={items ? <Text style={text.body}>{t('history_empty', lang)}</Text> : undefined}
         renderItem={({ item }) => (
           <View style={styles.row}>
-            <VerdictBadge kind={item.kind} title={VERDICT_COPY[`${item.kind}_title`][lang]} size="small" />
+            <VerdictBadge kind={item.kind} doubt={item.doubt} title={verdictTitle(item, lang)} size="small" />
             <View style={styles.rowMain}>
               <Text style={[text.mono, { flex: 1, color: color.text }]} numberOfLines={2}>
                 {item.payees.length ? item.payees.join(', ') : t(SOURCE_LABEL[item.source] ?? 'from_text', lang)}

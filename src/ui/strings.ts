@@ -127,6 +127,7 @@ const S = {
     hinglish: 'Kuch share nahi hua. WhatsApp se message ya screenshot Kasauti ko share karo.',
     hi: 'कुछ शेयर नहीं हुआ। WhatsApp से संदेश या स्क्रीनशॉट Kasauti को शेयर करें।',
   },
+  next_step: { en: 'What to do now', hinglish: 'Ab kya karein', hi: 'अब क्या करें' },
   why: { en: 'Why', hinglish: 'Kyun', hi: 'क्यों' },
   listen: { en: 'Read aloud', hinglish: 'Sun lo', hi: 'सुनें' },
   stop: { en: 'Stop', hinglish: 'Ruko', hi: 'रोकें' },

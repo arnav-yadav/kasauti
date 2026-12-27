@@ -13,8 +13,19 @@ import type { UpiPayment } from './upi/uri';
  */
 export type VerdictKind = 'matches_sebi_format' | 'cant_tell' | 'likely_scam';
 
+/**
+ * Why a cant_tell verdict can't tell, so each case gets its own next step.
+ * - warnings: warning signs, but below SCAM_THRESHOLD. Paying needs the same hold as likely_scam.
+ * - ordinary_id: no warning signs, and the money goes to a UPI ID anyone can have.
+ * - nothing: no warning signs and no UPI ID. Often a scam the rules missed, so never word it as safe.
+ * An @valid ID held back by valid_format_only has none of these: its own reason says what to do.
+ */
+export type Doubt = 'warnings' | 'ordinary_id' | 'nothing';
+
 export interface Verdict {
   kind: VerdictKind;
+  /** Only on cant_tell. */
+  doubt?: Doubt;
   score: number;
   /** Ordered: hard, warn, good, info. */
   reasons: Reason[];
@@ -24,6 +35,12 @@ export interface Verdict {
 }
 
 const ORDER: Record<Severity, number> = { hard: 0, warn: 1, good: 2, info: 3 };
+
+function doubtOf(reasons: readonly Reason[]): Doubt | undefined {
+  if (reasons.some((r) => r.severity === 'warn')) return 'warnings';
+  if (reasons.some((r) => r.key === 'valid_format_only')) return undefined;
+  return reasons.some((r) => r.key === 'not_valid_handle_neutral') ? 'ordinary_id' : 'nothing';
+}
 
 export function decide(x: Extraction, extra: readonly Reason[] = []): Verdict {
   // A register result replaces the plain "look it up" note for the same number.
@@ -37,6 +54,8 @@ export function decide(x: Extraction, extra: readonly Reason[] = []): Verdict {
   const kind: VerdictKind =
     hard || score >= SCAM_THRESHOLD ? 'likely_scam' : allValid && clean ? 'matches_sebi_format' : 'cant_tell';
   const v: Verdict = { kind, score, reasons, payees: x.payees, investing: isInvesting(x) };
+  const doubt = kind === 'cant_tell' ? doubtOf(reasons) : undefined;
+  if (doubt) v.doubt = doubt;
   if (x.payment) v.payment = x.payment;
   return v;
 }

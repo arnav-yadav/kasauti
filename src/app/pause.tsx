@@ -12,7 +12,7 @@ import { color, font, radius, space, type, verdictColor } from '@/ui/theme';
 type Answer = 'yes' | 'no' | null;
 
 /**
- * The last step before paying past a "Likely scam" verdict. Remote-guided payments are the
+ * The last step before paying past a "Likely scam" verdict or warning signs. Remote-guided payments are the
  * common pattern ("tap here, now enter your PIN"), so a "yes" ends the flow with 1930.
  */
 export default function PauseScreen() {

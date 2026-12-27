@@ -4,7 +4,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { ReasonKey, Verdict, VerdictKind } from '@/core';
+import type { Doubt, ReasonKey, Verdict, VerdictKind } from '@/core';
 
 import type { CheckSource } from './pending';
 
@@ -13,6 +13,8 @@ export interface HistoryItem {
   at: number;
   source: CheckSource;
   kind: VerdictKind;
+  /** Missing on checks saved before the "Can't tell" split. */
+  doubt?: Doubt;
   payees: string[];
   amount?: number;
   reasons: ReasonKey[];
@@ -38,6 +40,7 @@ export function toItem(v: Verdict, source: HistoryItem['source'], now = Date.now
     payees: [...new Set(v.payees.map((p) => p.upi.id))],
     reasons: v.reasons.map((r) => r.key),
   };
+  if (v.doubt) item.doubt = v.doubt;
   if (v.payment?.amount !== undefined) item.amount = v.payment.amount;
   return item;
 }

@@ -108,7 +108,7 @@ export default function VerdictScreen() {
       setSpeaking(false);
       return;
     }
-    const script = [words.title, words.subtitle, ...words.lines.map((l) => l.text)].join('. ');
+    const script = [words.title, words.subtitle, ...(words.next ? [words.next] : []), ...words.lines.map((l) => l.text)].join('. ');
     setSpeaking(true);
     Speech.speak(script, {
       language: SPEECH_LANG[lang],
@@ -142,6 +142,7 @@ export default function VerdictScreen() {
   if (past === null) return <Screen>{null}</Screen>;
 
   const c = verdictColor[verdict.kind];
+  const mustHold = verdict.kind === 'likely_scam' || verdict.doubt === 'warnings';
   const story = verdict.kind === 'likely_scam' ? storyFor(verdict.reasons) : undefined;
   return (
     <Screen>
@@ -151,7 +152,7 @@ export default function VerdictScreen() {
             tint={verdict.kind === 'likely_scam' ? c.fg : color.gold}
             broken={verdict.kind === 'cant_tell'}
           />
-          <VerdictBadge kind={verdict.kind} title={words.title} />
+          <VerdictBadge kind={verdict.kind} doubt={verdict.doubt} title={words.title} />
           <Text style={styles.verdictLine}>{words.subtitle}</Text>
           {p && (
             <View style={styles.payRow}>
@@ -166,6 +167,13 @@ export default function VerdictScreen() {
             </View>
           )}
         </Stone>
+
+        {words.next && (
+          <View style={[styles.card, styles.next]} testID="next-step">
+            <Text style={text.label}>{t('next_step', lang)}</Text>
+            <Text style={text.strong}>{words.next}</Text>
+          </View>
+        )}
 
         <View style={styles.card}>
           <Text style={text.label}>{t('why', lang)}</Text>
@@ -221,8 +229,12 @@ export default function VerdictScreen() {
         </View>
 
         {p &&
-          (verdict.kind === 'likely_scam' ? (
-            <HoldButton label={t('pay_hold', lang)} onConfirm={() => router.push({ pathname: '/pause', params: { id } })} />
+          (mustHold ? (
+            <HoldButton
+              label={t('pay_hold', lang)}
+              tint={c.fg}
+              onConfirm={() => router.push({ pathname: '/pause', params: { id } })}
+            />
           ) : (
             <Button label={t('pay_open', lang)} onPress={pay} />
           ))}
@@ -248,6 +260,7 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     gap: space.sm,
   },
+  next: { borderLeftWidth: 3, borderLeftColor: verdictColor.cant_tell.fg },
   payRow: {
     flexDirection: 'row',
     alignItems: 'flex-end',

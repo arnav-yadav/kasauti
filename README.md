@@ -77,7 +77,7 @@ Rules decide, not a model. Extractors turn the text into typed signals; rules tu
 | Verdict | When | Look |
 |---|---|---|
 | **Likely scam** | A serious sign on its own (a lookalike `@valid` ID, a fee to withdraw or recover money), or enough warning signs together | Red stamp, "Don't pay yet", hold for 3 s, then the pause |
-| **Can't tell** | Nothing proves it safe or a scam. This is not a "safe" verdict | Amber stamp |
+| **Can't tell** | Nothing proves it safe or a scam. This is not a "safe" verdict. It says which case it is and what to do next: *Warning signs*, *Unknown UPI ID*, or *Can't tell* | Amber stamp; with warning signs, the same 3 s hold and pause as red |
 | **Matches SEBI format** | The payee is a well-formed `@valid` UPI ID and nothing else is wrong | Green stamp, gold streak |
 
 **Across checks**, two more warnings come from the last 14 days of History: paying a UPI ID that was in an earlier scam message (enough on its own for *Likely scam*), and paying a non-`@valid` ID after investment pitches (one pitch adds a warning; two or more tip it to *Likely scam*). A well-formed `@valid` payee is never penalised this way.
@@ -127,7 +127,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 203 tests: rules engine, golden set, blind probes, screen flows
+npm test                # 212 tests: rules engine, golden set, blind probes, screen flows
 npm run typecheck
 npm run lint
 ```

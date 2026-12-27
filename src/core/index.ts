@@ -1,11 +1,11 @@
-export { check, checkWithJourney, decide, type Verdict, type VerdictKind } from './verdict';
+export { check, checkWithJourney, decide, type Doubt, type Verdict, type VerdictKind } from './verdict';
 export { journeyReasons, JOURNEY_WINDOW_MS, type PastCheck } from './journey';
 export { extract, type Extraction, type Payee, type Signal } from './signals/extract';
 export { type Reason, type ReasonKey, type Severity } from './rules/rules';
 export { parseUpiUri, type UpiPayment } from './upi/uri';
 export { parseUpiId, classifyHandle, VALID_SUFFIXES } from './upi/handle';
 export { REASON_COPY, VERDICT_COPY, LANGS, fill, type Lang } from './copy/reasons';
-export { explain } from './explain';
+export { explain, verdictTitle } from './explain';
 export {
   loadRegister,
   registerReasons,
