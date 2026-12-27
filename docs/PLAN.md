@@ -250,9 +250,10 @@ docs/           PLAN.md, idea.md (the original pitch)
      - It appears only when `EXPO_PUBLIC_NOTIF_LOG=1`, which only the `logging` EAS profile sets. Linked from Check, under "Got scammed?".
    - **Builds (26 Dec):** a preview APK with the journey record, and a `logging` APK, both built cleanly on EAS. The logging build proves the listener's Kotlin compiles.
    - `PRIVACY.md` describes the test log. 106 tests pass, including a log-screen test.
-   - **New logging APK (27 Dec, from `c9b1d5d`):** adds Copy number and replaces the 26 Dec one. It installs over the old app and keeps History and the log.
+   - **Current logging APK (27 Dec, from `20facb4`):** https://expo.dev/artifacts/eas/kyJjqyay4701maa8Syow2rUISR7kUJX5Y43HZk6-3E8.apk
+     - Has Copy number and the History fix. It replaces both earlier logging APKs (26 Dec, and 27 Dec from `c9b1d5d`), and should install over them and keep History and the log. Not yet tried on a phone.
    - **Guard:** regular builds turn notification logging off at launch, so installing one over a logging build stops the log.
-   - **Waiting on the owner:** install the 27 Dec logging APK on the Realme 7; grant access; set the battery options; Start logging; a week of real payments; then export the log for the go/no-go check.
+   - **Waiting on the owner:** install the current logging APK on the Realme 7; grant access; set the battery options; Start logging; a week of real payments; then export the log for the go/no-go check.
    - **First thing to report:** whether "Listener connected" shows a time after access is granted. "Never" means Android didn't start the listener.
    **M2, step 4: SEBI register (planned 26 Dec with a research agent and a second-opinion agent).** SEBI's website policy allows reproduction only "after taking proper permission by sending a mail to us", so bundling the lists needs permission. The main risk is false reassurance: scam messages usually quote a *real* adviser's number, so "found" is what a scammer can always produce. The value is in the negative results. Decisions:
    - **Now, with no data:** when a message quotes a SEBI number, the verdict shows it with **Copy number** and a link to SEBI's own list for that prefix (INA → intmId 13, INH → 14, INP → 33, INZ → 30).
@@ -273,11 +274,11 @@ docs/           PLAN.md, idea.md (the original pitch)
    - Test register: `src/core/__fixtures__/register.ts` (all-9s numbers, invented names). 119 tests pass.
    - **Not built yet, on purpose:** the scraper's page-reading part. Writing it without looking at SEBI's real pages would be guesswork, so it waits until permission, when the pages can be studied. `data/sebi-register*.json` is in `.gitignore` as a guard.
    - **Waiting on the owner:** send the permission request to SEBI.
-   - **Shipped (27 Dec):** pushed as `94f764f`; CI passed and the GitHub Pages site has Copy number. The 27 Dec logging APK includes it; the 26 Dec preview APK doesn't.
+   - **Shipped (27 Dec):** pushed as `94f764f`; CI passed and the GitHub Pages site has Copy number. The current logging APK includes it; the 26 Dec preview APK doesn't.
 
    **Also done (27 Dec), pushed as `ad03334`, CI passed:**
    - **Walkthrough video** (about 89 s, silent, captioned), recorded from the web version: `docs/demo/walkthrough.mp4`, with a GIF preview in the README. It doesn't show the phone-only parts (sharing, screenshots, QR scanning); phone footage can be added later.
-   - **History fix:** the screen no longer flashes "No checks yet" while saved checks load. It's on the live web version; the 27 Dec APK was built before it, so the next build will have it.
+   - **History fix:** the screen no longer flashes "No checks yet" while saved checks load. It's on the live web version and in the current logging APK.
    - 120 tests pass.
 
    **Where M2 stands (27 Dec):**
@@ -285,7 +286,7 @@ docs/           PLAN.md, idea.md (the original pitch)
    |---|---|---|
    | 1. Share into Kasauti | Built; in both APKs | Owner tests on the Realme 7: a real WhatsApp message and screenshot, English and Hindi |
    | 2. Journey record | Built; in both APKs | Covered by the same phone test |
-   | 3. Payment alerts | 27 Dec logging APK ready, not yet tried on a phone | Owner: a week of logging, then the go/no-go check |
+   | 3. Payment alerts | Current logging APK ready, not yet tried on a phone | Owner: a week of logging, then the go/no-go check |
    | 4. SEBI register | Copy number shipped; engine on test data | Owner sends the request to SEBI; the scraper and real data wait for permission |
 
 8. **Later (M2/M3):** see the milestones above.
