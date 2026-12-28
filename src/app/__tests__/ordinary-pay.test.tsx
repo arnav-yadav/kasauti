@@ -11,5 +11,6 @@ it('an ordinary payment with no warning signs stays one tap', async () => {
   expect(await screen.findByText('Unknown UPI ID', ALL)).toBeOnTheScreen();
   expect(screen.getByText(/check the name your UPI app shows/, ALL)).toBeOnTheScreen();
   expect(screen.getByText('Open UPI app', ALL)).toBeOnTheScreen();
+  expect(screen.queryByTestId('ask-family', ALL)).toBeNull();
   expect(screen.queryByText('Hold for 3 s to pay anyway', ALL)).toBeNull();
 });

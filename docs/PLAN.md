@@ -315,4 +315,11 @@ docs/           PLAN.md, idea.md (the original pitch)
 
    **History opens (28 Dec):** tapping a check shows its result, reasons and next step as judged that day (`src/app/past.tsx`). History now also keeps how serious each reason was, still no message text, so the reasons use their own wording without quotes (`src/core/copy/past.ts`). No paying from there: the payment link isn't kept.
 
+   **Ask family (28 Dec, planned with a second-opinion agent):** replaces the "family share card".
+   - **It asks, it doesn't warn.** A red can be wrong, and a forwarded warning spreads the mistake. The text asks someone to call before the user pays.
+   - **Plain text, not a picture,** through React Native's own Share, with Copy for browsers that have no share menu. A picture could pass for a certificate.
+   - **Only on red and "Warning signs".** Any other shared result could be read as proof of safety. "Can't tell" shows "Call someone you trust before you pay" on screen instead.
+   - **Never in it:** the message, UPI IDs, names, amounts or links. One reason, from its own list of sentences (`src/core/ask.ts`). Not on past checks.
+   - **To test:** show both texts to 3–5 relatives and ask what they would do. If they wouldn't call, change the wording.
+
 8. **Later (M2/M3):** see the milestones above.

@@ -37,6 +37,7 @@ This data stays in the app's own storage on your phone (or in your browser's sit
 Only what you choose to open:
 
 - **Links you tap**, such as SEBI Check, cybercrime.gov.in, Chakshu, SEBI SCORES and RBI Sachet, open in your browser. Those sites have their own privacy policies.
+- **Ask family** opens your phone's share menu (or copies the text) with a short message asking someone to call you. It says what Kasauti found and at most one reason. It never includes the message you checked, a UPI ID, a name or an amount, and you see the exact text first. The app you pick then handles it.
 - **"Call 1930"** opens your phone's dialler.
 - **Paying** hands the UPI payment link to the UPI app you pick. Kasauti does not see or handle the payment after that.
 - **Read aloud** uses your phone's built-in text-to-speech. Kasauti passes the verdict text to it; depending on the speech engine your phone uses, the engine may process that text itself.

@@ -3,10 +3,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { checkWithJourney, explain } from '@/core';
+import { askFamilyText, checkWithJourney, explain } from '@/core';
 import { addHistory, loadHistory, toItem, type HistoryItem } from '@/state/history';
 import { useLang } from '@/state/lang';
 import { markSaved, peek } from '@/state/pending';
+import { AskFamily } from '@/ui/ask-family';
 import { Button, HoldButton, Screen, text } from '@/ui/components';
 import { storyFor } from '@/ui/stories';
 import { LINKS, t } from '@/ui/strings';
@@ -116,6 +117,7 @@ export default function VerdictScreen() {
   if (past === null) return <Screen>{null}</Screen>;
 
   const c = verdictColor[verdict.kind];
+  const ask = askFamilyText(verdict, lang);
   const mustHold = verdict.kind === 'likely_scam' || verdict.doubt === 'warnings';
   const story = verdict.kind === 'likely_scam' ? storyFor(verdict.reasons) : undefined;
   return (
@@ -124,6 +126,9 @@ export default function VerdictScreen() {
         <VerdictView kind={verdict.kind} doubt={verdict.doubt} words={words}>
           {p && <Payee name={p.payeeName} ids={[p.payee.id]} amount={p.amount} />}
         </VerdictView>
+
+        {ask && <AskFamily message={ask} />}
+        {verdict.doubt === 'nothing' && <Text style={text.strong}>{t('not_sure_call', lang)}</Text>}
 
         {quotedNumbers(verdict.reasons).length > 0 && (
           <View style={card} testID="reg-numbers">

@@ -17,4 +17,5 @@ it('a History row opens that check, without the message and without a way to pay
   expect(screen.getByText(/It pushes you to act fast\. Scammers/, ALL)).toBeOnTheScreen();
   expect(screen.queryByText('Hold for 3 s to pay anyway', ALL)).toBeNull();
   expect(screen.queryByText('Open UPI app', ALL)).toBeNull();
+  expect(screen.queryByTestId('ask-family', ALL)).toBeNull();
 });
