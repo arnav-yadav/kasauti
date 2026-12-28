@@ -193,6 +193,11 @@ const S = {
     hinglish: 'Apne bank ko bhi call karke transaction block karwao.',
     hi: 'अपने बैंक को भी कॉल करके लेन-देन रुकवाएँ।',
   },
+  help_bank_number: {
+    en: "Use the number on your card or in your bank's app, not one from a message or a web search.",
+    hinglish: 'Card ya bank ke app wala number use karo, message ya web search wala nahi.',
+    hi: 'कार्ड या बैंक के ऐप वाला नंबर इस्तेमाल करें, संदेश या वेब सर्च वाला नहीं।',
+  },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type StringKey = keyof typeof S;

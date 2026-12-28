@@ -311,6 +311,6 @@ docs/           PLAN.md, idea.md (the original pitch)
    - **Pass mark, tested once on unseen real messages:** at most 1 extra false red and 6 unnecessary amber notes in 300 genuine; a red or a note on at least 15 percentage points more scams than the rules alone. Otherwise it is left out.
    - **Why real messages:** in the experiment the model alone caught 33 of 45 when trained on a similar AI-written set, and 23 of 45 without it.
 
-   **Next small fixes (agreed 27 Dec):** tab icons; "call your bank" next to 1930 in Help.
+   **Small fixes (28 Dec):** tab icons, drawn in the app (`src/ui/tab-icons.tsx`) because the icon package would add a 1 MB font; Help now puts "call your bank" right after 1930.
 
 8. **Later (M2/M3):** see the milestones above.
