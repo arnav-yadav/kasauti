@@ -3,6 +3,7 @@
  * DRAFT: a native Hindi speaker should review the hi and hinglish strings.
  */
 import type { Lang } from '@/core';
+import type { CheckSource } from '@/state/pending';
 
 const S = {
   tab_check: { en: 'Check', hinglish: 'Check', hi: 'जाँचें' },
@@ -99,6 +100,18 @@ const S = {
     hinglish: 'Is phone pe 30 din tak rehta hai. Sirf verdict aur UPI ID save hote hain, message nahi.',
     hi: 'इस फ़ोन पर 30 दिन तक रहता है। सिर्फ़ नतीजा और UPI ID सहेजे जाते हैं, संदेश नहीं।',
   },
+  past_title: { en: 'Past check', hinglish: 'Purana check', hi: 'पिछली जाँच' },
+  past_note: {
+    en: "This is the result from that day. The message wasn't saved, so it can't be shown. To check or pay again, paste the message or scan the QR code again.",
+    hinglish: 'Yeh us din ka result hai. Message save nahi hua tha, isliye dikha nahi sakte. Phir se check ya pay karne ke liye message paste karo ya QR scan karo.',
+    hi: 'यह उस दिन का नतीजा है। संदेश सेव नहीं हुआ था, इसलिए दिखाया नहीं जा सकता। फिर से जाँचने या भुगतान के लिए संदेश पेस्ट करें या QR स्कैन करें।',
+  },
+  past_gone: {
+    en: 'This check is no longer in History.',
+    hinglish: 'Yeh check ab History mein nahi hai.',
+    hi: 'यह जाँच अब इतिहास में नहीं है।',
+  },
+  back_to_history: { en: 'Go to History', hinglish: 'History pe jao', hi: 'इतिहास पर जाएँ' },
   history_empty: { en: 'No checks yet.', hinglish: 'Abhi tak koi check nahi.', hi: 'अभी तक कोई जाँच नहीं।' },
   wipe: { en: 'Delete all', hinglish: 'Sab delete karo', hi: 'सब हटाएँ' },
   wipe_confirm: { en: 'Tap again to delete', hinglish: 'Delete ke liye phir tap karo', hi: 'हटाने के लिए फिर टैप करें' },
@@ -202,6 +215,17 @@ const S = {
 
 export type StringKey = keyof typeof S;
 export const t = (key: StringKey, lang: Lang): string => S[key][lang];
+
+export const SOURCE_LABEL: Record<CheckSource, StringKey> = {
+  text: 'from_text',
+  qr: 'from_qr',
+  share: 'from_share',
+  screenshot: 'from_screenshot',
+};
+
+const LOCALE: Record<Lang, string> = { en: 'en-IN', hinglish: 'en-IN', hi: 'hi-IN' };
+export const checkedAt = (at: number, lang: Lang): string =>
+  new Date(at).toLocaleString(LOCALE[lang], { dateStyle: 'medium', timeStyle: 'short' });
 
 export const LANG_LABEL: Record<Lang, string> = { en: 'English', hinglish: 'Hinglish', hi: 'हिंदी' };
 /** expo-speech voice language for each UI language. Hinglish is read by the Indian English voice. */

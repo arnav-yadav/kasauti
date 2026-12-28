@@ -24,7 +24,7 @@ Kasauti does not read your SMS, notifications, contacts, location, photo library
 |---|---|---|
 | Your language choice | So the app opens in your language | Until you change it or uninstall |
 | Whether you have seen the welcome screen | So it only shows once | Until you uninstall |
-| History of recent checks: the verdict, the date and time, whether it came from a message or a QR code, the UPI IDs found, the amount (from a payment link) and the names of the rules that fired | So you can look back at what you checked | 30 days, and at most 20 checks. **Delete all** on the History tab removes it at once. |
+| History of recent checks: the verdict, the date and time, whether it came from a message or a QR code, the UPI IDs found, the amount (from a payment link) the names of the rules that fired and how serious each was. Opening a past check shows this again, without the message | So you can look back at what you checked | 30 days, and at most 20 checks. **Delete all** on the History tab removes it at once. |
 
 **History also links your checks.** If a payment you check goes to a UPI ID that was in an earlier scam message, or follows an investment pitch you checked in the last two weeks, the verdict says so. This uses only the History above (times, rule names and UPI IDs) and nothing new is stored. **Delete all** clears it too.
 

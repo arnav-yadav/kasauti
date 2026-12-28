@@ -4,7 +4,7 @@
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { Doubt, ReasonKey, Verdict, VerdictKind } from '@/core';
+import type { Doubt, ReasonKey, Severity, Verdict, VerdictKind } from '@/core';
 
 import type { CheckSource } from './pending';
 
@@ -18,6 +18,8 @@ export interface HistoryItem {
   payees: string[];
   amount?: number;
   reasons: ReasonKey[];
+  /** How serious each reason was, in the same order. Missing on checks saved before History could be opened. */
+  severities?: Severity[];
 }
 
 const KEY = 'kasauti.history.v1';
@@ -39,6 +41,7 @@ export function toItem(v: Verdict, source: HistoryItem['source'], now = Date.now
     kind: v.kind,
     payees: [...new Set(v.payees.map((p) => p.upi.id))],
     reasons: v.reasons.map((r) => r.key),
+    severities: v.reasons.map((r) => r.severity),
   };
   if (v.doubt) item.doubt = v.doubt;
   if (v.payment?.amount !== undefined) item.amount = v.payment.amount;

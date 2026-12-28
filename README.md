@@ -68,7 +68,7 @@ Indians lost around ₹20,000 crore to cyber fraud in 2025, and about three-quar
 - **SEBI numbers.** When a message quotes a registration number (INA…, INH…, INZ…, INP…), even typed as "INA 000 0123 45", the result shows it with **Copy number** and a link to SEBI's own list to search it. Scammers often quote a real adviser's number, so use only the contact details SEBI shows.
 - **Read aloud** in the chosen language, and a link to SEBI Check for the final word.
 - **Already paid?** Steps for 1930, cybercrime.gov.in, Chakshu, SEBI SCORES and RBI Sachet.
-- **History** of the last 30 days, kept on the phone.
+- **History** of the last 30 days, kept on the phone. Tap a check to see its result and reasons again; the message itself is never saved.
 
 ## How it decides
 
@@ -127,7 +127,7 @@ npx expo start --web    # or open the checker in a browser
 The web build is also published at **https://arnav-yadav.github.io/kasauti/** after every push to `main` that passes CI.
 
 ```bash
-npm test                # 212 tests: rules engine, golden set, blind probes, screen flows
+npm test                # 218 tests: rules engine, golden set, blind probes, screen flows
 npm run typecheck
 npm run lint
 ```

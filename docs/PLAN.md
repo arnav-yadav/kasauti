@@ -313,4 +313,6 @@ docs/           PLAN.md, idea.md (the original pitch)
 
    **Small fixes (28 Dec):** tab icons, drawn in the app (`src/ui/tab-icons.tsx`) because the icon package would add a 1 MB font; Help now puts "call your bank" right after 1930.
 
+   **History opens (28 Dec):** tapping a check shows its result, reasons and next step as judged that day (`src/app/past.tsx`). History now also keeps how serious each reason was, still no message text, so the reasons use their own wording without quotes (`src/core/copy/past.ts`). No paying from there: the payment link isn't kept.
+
 8. **Later (M2/M3):** see the milestones above.
